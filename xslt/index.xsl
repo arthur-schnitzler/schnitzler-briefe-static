@@ -28,6 +28,7 @@
 
                 <!-- Highcharts for statistics visualization - deferred for performance -->
                 <script src="https://code.highcharts.com/highcharts.js" defer="defer"></script>
+                <script src="https://code.highcharts.com/modules/accessibility.js" defer="defer"></script>
 
                 <!-- Schema.org JSON-LD for Homepage -->
                 <script type="application/ld+json">

@@ -28,6 +28,7 @@
             <script src="https://code.highcharts.com/highcharts.js" defer="defer"/>
             <script src="https://code.highcharts.com/modules/networkgraph.js" defer="defer"/>
             <script src="https://code.highcharts.com/modules/exporting.js" defer="defer"/>
+            <script src="https://code.highcharts.com/modules/accessibility.js" defer="defer"/>
             <link href="https://unpkg.com/tabulator-tables@6.2.1/dist/css/tabulator_bootstrap5.min.css" rel="stylesheet"/>
             <body class="page">
                 <div class="hfeed site" id="page">
@@ -430,11 +431,11 @@
                     <xsl:call-template name="html_head">
                         <xsl:with-param name="html_title" select="$name"/>
                     </xsl:call-template>
-                    <script src="https://code.highcharts.com/modules/accessibility.js"/>
                     <script src="https://code.highcharts.com/highcharts.js"/>
                     <script src="https://code.highcharts.com/highcharts-more.js"/>
                     <script src="https://code.highcharts.com/modules/data.js"/>
                     <script src="https://code.highcharts.com/modules/exporting.js"/>
+                    <script src="https://code.highcharts.com/modules/accessibility.js"/>
                     <script src="./js/tocs-statistics.js"/>
                     <body class="page">
                         <div class="hfeed site" id="page">

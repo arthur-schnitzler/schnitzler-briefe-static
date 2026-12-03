@@ -17,6 +17,7 @@
             <script src="https://code.highcharts.com/highcharts.js"/>
             <script src="https://code.highcharts.com/modules/venn.js"/>
             <script src="https://code.highcharts.com/modules/exporting.js"/>
+            <script src="https://code.highcharts.com/modules/accessibility.js"/>
             <body class="page">
                 <style>
                     .form-check-label { cursor: pointer; font-size: 0.875rem; }

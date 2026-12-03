@@ -20,6 +20,7 @@
             <script src="https://code.highcharts.com/highcharts-more.js"/>
             <script src="https://code.highcharts.com/modules/data.js"/>
             <script src="https://code.highcharts.com/modules/exporting.js"/>
+            <script src="https://code.highcharts.com/modules/accessibility.js"/>
             <link
                 href="https://unpkg.com/tabulator-tables@6.2.1/dist/css/tabulator_bootstrap5.min.css"
                 rel="stylesheet"/>

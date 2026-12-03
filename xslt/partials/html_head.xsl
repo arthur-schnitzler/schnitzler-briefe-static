@@ -175,6 +175,7 @@ Susen, Laura Untner und Selma Jahnke</xsl:text>
             <script src="https://code.highcharts.com/highcharts.js" defer="defer"/>
             <script src="https://code.highcharts.com/modules/networkgraph.js" defer="defer"/>
             <script src="https://code.highcharts.com/modules/exporting.js" defer="defer"/>
+            <script src="https://code.highcharts.com/modules/accessibility.js" defer="defer"/>
             <script src="https://d3js.org/d3.v7.min.js" defer="defer"/>
         </xsl:if>
         <!-- Matomo -->

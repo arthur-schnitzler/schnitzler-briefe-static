@@ -32,6 +32,7 @@
             <script src="https://code.highcharts.com/highcharts.js"/>
             <script src="https://code.highcharts.com/modules/networkgraph.js"/>
             <script src="https://code.highcharts.com/modules/exporting.js"/>
+            <script src="https://code.highcharts.com/modules/accessibility.js"/>
             <script src="js/interactive-networks.js"/>
             <link rel="stylesheet" href="css/interactive-networks.css"/>
             <body class="page">
