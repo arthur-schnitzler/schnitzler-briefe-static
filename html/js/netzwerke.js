@@ -43,8 +43,11 @@
                         data.forEach(function (row) {
                             var source = row.Source && row.Source.trim();
                             var target = row.Target && row.Target.trim();
-                            var sourceId = row.SID && row.SID.trim();
-                            var targetId = row.TID && row.TID.trim();
+                            // Personen-CSVs: SID/TID; Werke: CorrID/WorkID; Institutionen: CorrID/InstID
+                            var sid = row.SID || row.CorrID;
+                            var tid = row.TID || row.WorkID || row.InstID;
+                            var sourceId = sid && sid.trim();
+                            var targetId = tid && tid.trim();
                             var overallCount = parseInt(row.Overallcount, 10) || 0;
                             var weight = parseInt(row.Weight, 10) || 0;
                             if (!source || !target) { return; }
