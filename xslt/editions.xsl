@@ -1457,8 +1457,15 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer
             <xsl:apply-templates/>
         </xsl:element>
     </xsl:template>
+    <!-- Leerraum zusammenfassen, aber nur am Zellanfang/-ende entfernen:
+         normalize-space() würde auch die Leerzeichen vor/nach Elementen wie
+         tei:hi schlucken ("eH. H.bei" statt "e H. H. bei") -->
     <xsl:template match="tei:cell/text()">
-        <xsl:value-of select="normalize-space(.)"/>
+        <xsl:variable name="collapsed" select="replace(., '\s+', ' ')"/>
+        <xsl:variable name="trimmed-start"
+            select="if (preceding-sibling::node()) then $collapsed else replace($collapsed, '^ ', '')"/>
+        <xsl:value-of
+            select="if (following-sibling::node()) then $trimmed-start else replace($trimmed-start, ' $', '')"/>
     </xsl:template>
     <xsl:template match="tei:date[@*]">
         <xsl:apply-templates/>
@@ -1903,9 +1910,12 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer
             <xsl:attribute name="class">
                 <xsl:text>table editionText</xsl:text>
             </xsl:attribute>
+            <!-- tbody bewusst ohne Klasse "table": sonst greift Bootstraps
+                 ".table > :not(caption) > * > *" eine Ebene zu tief und gibt
+                 Inline-Elementen in Zellen (z. B. span.langes-s) 0.5rem Padding -->
             <xsl:element name="tbody">
                 <xsl:attribute name="class">
-                    <xsl:text>table editionText</xsl:text>
+                    <xsl:text>editionText</xsl:text>
                 </xsl:attribute>
                 <xsl:apply-templates/>
             </xsl:element>
