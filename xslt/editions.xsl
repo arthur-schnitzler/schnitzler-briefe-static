@@ -452,7 +452,7 @@ received:{label:'Empfang',color:'<xsl:value-of select="$received-color"/>'}
 };
 var FIRST_COLOR='<xsl:value-of select="$sent-color"/>',LAST_COLOR='<xsl:value-of select="$received-color"/>';
 function typeInfo(t){return TYPE_INFO[t]||{label:t,color:'#7f8c8d'};}
-var mapPoints=[<xsl:for-each select="$corresp-actions-geo"><xsl:variable name="pn" select="(tei:placeName[exists(mam:place-geo(@ref))])[1]"/><xsl:variable name="geo" select="mam:place-geo($pn/@ref)"/>{lat:<xsl:value-of select="replace(tokenize($geo, ' ')[1], ',', '.')"/>,lng:<xsl:value-of select="replace(tokenize($geo, ' ')[2], ',', '.')"/>,type:'<xsl:value-of select="@type"/>',name:'<xsl:value-of select="replace(normalize-space($pn), &quot;'&quot;, &quot;\\'&quot;)"/>',date:'<xsl:value-of select="replace(normalize-space(tei:date[1]), &quot;'&quot;, &quot;\\'&quot;)"/>'},</xsl:for-each>];
+var mapPoints=[<xsl:for-each select="$corresp-actions-geo"><xsl:variable name="pn" select="(tei:placeName[exists(mam:place-geo(@ref))])[1]"/><xsl:variable name="geo" select="mam:place-geo($pn/@ref)"/>{lat:<xsl:value-of select="replace(tokenize($geo, ' ')[1], ',', '.')"/>,lng:<xsl:value-of select="replace(tokenize($geo, ' ')[2], ',', '.')"/>,type:'<xsl:value-of select="@type"/>',name:'<xsl:value-of select="replace(string-join((mam:place-city($pn), normalize-space($pn)), ': '), &quot;'&quot;, &quot;\\'&quot;)"/>',date:'<xsl:value-of select="replace(normalize-space(tei:date[1]), &quot;'&quot;, &quot;\\'&quot;)"/>'},</xsl:for-each>];
 
 document.addEventListener('drawer:open',function(ev){
 if(ev.detail!=='transmission'){return;}
@@ -564,6 +564,23 @@ L.marker([p.lat,p.lng],{icon:icon}).addTo(map).bindPopup(popup);
                                                   </xsl:choose>
                                                   </xsl:for-each>
                                                   <xsl:for-each select="child::tei:placeName">
+                                                  <!-- übergeordneter Ort (aus den CMIF-Dateien), z. B. "Wien: Sternwartestraße 71" -->
+                                                  <xsl:variable name="city" select="mam:place-city(.)"/>
+                                                  <xsl:if test="$city">
+                                                  <span class="places corresp-action-place">
+                                                  <xsl:choose>
+                                                  <xsl:when test="$places and exists(key('place-lookup', $city/@city-ref, $places))">
+                                                  <a class="theme-color" href="{$city/@city-ref}.html">
+                                                  <xsl:value-of select="$city"/>
+                                                  </a>
+                                                  </xsl:when>
+                                                  <xsl:otherwise>
+                                                  <xsl:value-of select="$city"/>
+                                                  </xsl:otherwise>
+                                                  </xsl:choose>
+                                                  </span>
+                                                  <xsl:text>: </xsl:text>
+                                                  </xsl:if>
                                                   <span class="places corresp-action-place">
                                                   <a class="theme-color">
                                                   <xsl:attribute name="href">
@@ -1514,6 +1531,27 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer
         <xsl:param name="ref" as="xs:string?"/>
         <xsl:variable name="place" select="$back//tei:place[@xml:id = substring-after($ref, '#')]"/>
         <xsl:sequence select="string(($place/tei:location[@type = 'coords']/tei:geo, $place/tei:location[@type = 'located_in_place']/tei:geo)[normalize-space(.) != ''][1])[. != '']"/>
+    </xsl:function>
+    <!-- Zuordnung genauer Ort → übergeordneter Ort, erzeugt von python/make_place_city_mapping.py
+         aus den beiden CMIF-Dateien; fehlt die Datei, bleibt es bei den genauen Orten -->
+    <xsl:variable name="place-city-mapping-path" select="'../data/indices/place-city-mapping.xml'"/>
+    <xsl:variable name="place-city-mapping" select="
+            if (doc-available($place-city-mapping-path)) then
+                doc($place-city-mapping-path)
+            else
+                ()"/>
+    <xsl:key name="city-of-place" match="place" use="@ref"/>
+    <!-- übergeordneter Ort eines placeName (Element mit @city-ref, Text = Name), sofern er vom
+         genauen Ort abweicht und nicht ohnehin in dessen Namen steht ("Hotel Elefant [Graz]") -->
+    <xsl:function name="mam:place-city" as="element()?">
+        <xsl:param name="placeName" as="element()?"/>
+        <xsl:variable name="city" select="
+                if ($place-city-mapping and $placeName/@ref) then
+                    key('city-of-place', substring-after($placeName/@ref, '#'), $place-city-mapping)[1]
+                else
+                    ()"/>
+        <xsl:variable name="city-regex" select="replace(normalize-space($city), '([\\.\[\]\(\)\{\}\*\+\?\^\$\|-])', '\\$1')"/>
+        <xsl:sequence select="$city[$city-regex != ''][not(matches(normalize-space($placeName), concat('(^|\W)', $city-regex, '(\W|$)')))]"/>
     </xsl:function>
     <xsl:function name="mam:gaps">
         <xsl:param name="anzahl"/>

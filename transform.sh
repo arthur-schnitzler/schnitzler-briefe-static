@@ -24,6 +24,9 @@ python3 python/make_sonderzeichen_stats.py
 echo "fetch and integrate CMIF printed letters data"
 python3 python/fetch_cmif_data.py
 
+echo "map precise places to their cities (CMIF)"
+python3 python/make_place_city_mapping.py
+
 echo "build ft-index"
 python3 python/make_typesense_index.py
 
