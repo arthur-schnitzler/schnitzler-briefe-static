@@ -154,7 +154,7 @@ a {
     -webkit-hyphens: none;
     -moz-hyphens: none;
     -ms-hyphens: none;
-    background-color: rgba(231, 76, 60, 0.15);
+    background-color: rgba(191, 102, 170, 0.15);
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
     display: inline;
@@ -162,7 +162,7 @@ a {
 }
 
 .persons.entity:hover {
-    background-color: #e74c3c !important;
+    background-color: #af579a !important;
     color: white !important;
 }
 
@@ -173,7 +173,7 @@ a {
     -webkit-hyphens: none;
     -moz-hyphens: none;
     -ms-hyphens: none;
-    background-color: rgba(52, 152, 219, 0.15);
+    background-color: rgba(25, 149, 211, 0.15);
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
     display: inline;
@@ -181,7 +181,7 @@ a {
 }
 
 .places.entity:hover {
-    background-color: #3498db !important;
+    background-color: #067cb2 !important;
     color: white !important;
 }
 
@@ -192,7 +192,7 @@ a {
     -webkit-hyphens: none;
     -moz-hyphens: none;
     -ms-hyphens: none;
-    background-color: rgba(155, 89, 182, 0.15);
+    background-color: rgba(111, 64, 189, 0.15);
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
     display: inline;
@@ -200,7 +200,7 @@ a {
 }
 
 .orgs.entity:hover {
-    background-color: #9b59b6 !important;
+    background-color: #6f40bd !important;
     color: white !important;
 }
 
@@ -211,7 +211,7 @@ a {
     -webkit-hyphens: none;
     -moz-hyphens: none;
     -ms-hyphens: none;
-    background-color: rgba(243, 156, 18, 0.15);
+    background-color: rgba(205, 174, 45, 0.15);
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
     display: inline;
@@ -219,7 +219,7 @@ a {
 }
 
 .works.entity:hover {
-    background-color: #f39c12 !important;
+    background-color: #8c7501 !important;
     color: white !important;
 }
 
@@ -230,7 +230,7 @@ a {
     -webkit-hyphens: none;
     -moz-hyphens: none;
     -ms-hyphens: none;
-    background-color: rgba(39, 174, 96, 0.15);
+    background-color: rgba(97, 151, 54, 0.15);
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
     display: inline;
@@ -238,7 +238,27 @@ a {
 }
 
 .events.entity:hover {
-    background-color: #27ae60 !important;
+    background-color: #4d821d !important;
+    color: white !important;
+}
+
+/* Briefverweise (rs[@type='letter']) im Projekt-Rot */
+.letters.entity {
+    position: relative;
+    transition: background-color 0.2s ease, background-image 0.2s ease;
+    hyphens: none;
+    -webkit-hyphens: none;
+    -moz-hyphens: none;
+    -ms-hyphens: none;
+    background-color: rgba(166, 52, 55, 0.15);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    display: inline;
+    line-height: 1.4;
+}
+
+.letters.entity:hover {
+    background-color: #A63437 !important;
     color: white !important;
 }
 
@@ -249,8 +269,8 @@ a {
 
 /* Mixed entity types - stacked gradients blend the colors additively */
 .persons.places.entity {
-    background-image: linear-gradient(rgba(231,76,60,0.15), rgba(231,76,60,0.15)),
-                      linear-gradient(rgba(52,152,219,0.15), rgba(52,152,219,0.15));
+    background-image: linear-gradient(rgba(191,102,170,0.15), rgba(191,102,170,0.15)),
+                      linear-gradient(rgba(25,149,211,0.15), rgba(25,149,211,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -259,8 +279,8 @@ a {
 }
 
 .persons.works.entity {
-    background-image: linear-gradient(rgba(231,76,60,0.15), rgba(231,76,60,0.15)),
-                      linear-gradient(rgba(243,156,18,0.15), rgba(243,156,18,0.15));
+    background-image: linear-gradient(rgba(191,102,170,0.15), rgba(191,102,170,0.15)),
+                      linear-gradient(rgba(205,174,45,0.15), rgba(205,174,45,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -269,8 +289,8 @@ a {
 }
 
 .persons.orgs.entity {
-    background-image: linear-gradient(rgba(231,76,60,0.15), rgba(231,76,60,0.15)),
-                      linear-gradient(rgba(155,89,182,0.15), rgba(155,89,182,0.15));
+    background-image: linear-gradient(rgba(191,102,170,0.15), rgba(191,102,170,0.15)),
+                      linear-gradient(rgba(111,64,189,0.15), rgba(111,64,189,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -279,8 +299,8 @@ a {
 }
 
 .persons.events.entity {
-    background-image: linear-gradient(rgba(231,76,60,0.15), rgba(231,76,60,0.15)),
-                      linear-gradient(rgba(39,174,96,0.15), rgba(39,174,96,0.15));
+    background-image: linear-gradient(rgba(191,102,170,0.15), rgba(191,102,170,0.15)),
+                      linear-gradient(rgba(97,151,54,0.15), rgba(97,151,54,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -289,8 +309,8 @@ a {
 }
 
 .places.works.entity {
-    background-image: linear-gradient(rgba(52,152,219,0.15), rgba(52,152,219,0.15)),
-                      linear-gradient(rgba(243,156,18,0.15), rgba(243,156,18,0.15));
+    background-image: linear-gradient(rgba(25,149,211,0.15), rgba(25,149,211,0.15)),
+                      linear-gradient(rgba(205,174,45,0.15), rgba(205,174,45,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -299,8 +319,8 @@ a {
 }
 
 .places.orgs.entity {
-    background-image: linear-gradient(rgba(52,152,219,0.15), rgba(52,152,219,0.15)),
-                      linear-gradient(rgba(155,89,182,0.15), rgba(155,89,182,0.15));
+    background-image: linear-gradient(rgba(25,149,211,0.15), rgba(25,149,211,0.15)),
+                      linear-gradient(rgba(111,64,189,0.15), rgba(111,64,189,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -309,8 +329,8 @@ a {
 }
 
 .places.events.entity {
-    background-image: linear-gradient(rgba(52,152,219,0.15), rgba(52,152,219,0.15)),
-                      linear-gradient(rgba(39,174,96,0.15), rgba(39,174,96,0.15));
+    background-image: linear-gradient(rgba(25,149,211,0.15), rgba(25,149,211,0.15)),
+                      linear-gradient(rgba(97,151,54,0.15), rgba(97,151,54,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -319,8 +339,8 @@ a {
 }
 
 .works.orgs.entity {
-    background-image: linear-gradient(rgba(243,156,18,0.15), rgba(243,156,18,0.15)),
-                      linear-gradient(rgba(155,89,182,0.15), rgba(155,89,182,0.15));
+    background-image: linear-gradient(rgba(205,174,45,0.15), rgba(205,174,45,0.15)),
+                      linear-gradient(rgba(111,64,189,0.15), rgba(111,64,189,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -329,8 +349,8 @@ a {
 }
 
 .works.events.entity {
-    background-image: linear-gradient(rgba(243,156,18,0.15), rgba(243,156,18,0.15)),
-                      linear-gradient(rgba(39,174,96,0.15), rgba(39,174,96,0.15));
+    background-image: linear-gradient(rgba(205,174,45,0.15), rgba(205,174,45,0.15)),
+                      linear-gradient(rgba(97,151,54,0.15), rgba(97,151,54,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -339,8 +359,8 @@ a {
 }
 
 .orgs.events.entity {
-    background-image: linear-gradient(rgba(155,89,182,0.15), rgba(155,89,182,0.15)),
-                      linear-gradient(rgba(39,174,96,0.15), rgba(39,174,96,0.15));
+    background-image: linear-gradient(rgba(111,64,189,0.15), rgba(111,64,189,0.15)),
+                      linear-gradient(rgba(97,151,54,0.15), rgba(97,151,54,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -350,9 +370,9 @@ a {
 
 /* Three entity types */
 .persons.places.works.entity {
-    background-image: linear-gradient(rgba(231,76,60,0.15), rgba(231,76,60,0.15)),
-                      linear-gradient(rgba(52,152,219,0.15), rgba(52,152,219,0.15)),
-                      linear-gradient(rgba(243,156,18,0.15), rgba(243,156,18,0.15));
+    background-image: linear-gradient(rgba(191,102,170,0.15), rgba(191,102,170,0.15)),
+                      linear-gradient(rgba(25,149,211,0.15), rgba(25,149,211,0.15)),
+                      linear-gradient(rgba(205,174,45,0.15), rgba(205,174,45,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -361,9 +381,9 @@ a {
 }
 
 .persons.places.orgs.entity {
-    background-image: linear-gradient(rgba(231,76,60,0.15), rgba(231,76,60,0.15)),
-                      linear-gradient(rgba(52,152,219,0.15), rgba(52,152,219,0.15)),
-                      linear-gradient(rgba(155,89,182,0.15), rgba(155,89,182,0.15));
+    background-image: linear-gradient(rgba(191,102,170,0.15), rgba(191,102,170,0.15)),
+                      linear-gradient(rgba(25,149,211,0.15), rgba(25,149,211,0.15)),
+                      linear-gradient(rgba(111,64,189,0.15), rgba(111,64,189,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -372,9 +392,9 @@ a {
 }
 
 .persons.places.events.entity {
-    background-image: linear-gradient(rgba(231,76,60,0.15), rgba(231,76,60,0.15)),
-                      linear-gradient(rgba(52,152,219,0.15), rgba(52,152,219,0.15)),
-                      linear-gradient(rgba(39,174,96,0.15), rgba(39,174,96,0.15));
+    background-image: linear-gradient(rgba(191,102,170,0.15), rgba(191,102,170,0.15)),
+                      linear-gradient(rgba(25,149,211,0.15), rgba(25,149,211,0.15)),
+                      linear-gradient(rgba(97,151,54,0.15), rgba(97,151,54,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -383,9 +403,9 @@ a {
 }
 
 .persons.works.orgs.entity {
-    background-image: linear-gradient(rgba(231,76,60,0.15), rgba(231,76,60,0.15)),
-                      linear-gradient(rgba(243,156,18,0.15), rgba(243,156,18,0.15)),
-                      linear-gradient(rgba(155,89,182,0.15), rgba(155,89,182,0.15));
+    background-image: linear-gradient(rgba(191,102,170,0.15), rgba(191,102,170,0.15)),
+                      linear-gradient(rgba(205,174,45,0.15), rgba(205,174,45,0.15)),
+                      linear-gradient(rgba(111,64,189,0.15), rgba(111,64,189,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -394,9 +414,9 @@ a {
 }
 
 .persons.works.events.entity {
-    background-image: linear-gradient(rgba(231,76,60,0.15), rgba(231,76,60,0.15)),
-                      linear-gradient(rgba(243,156,18,0.15), rgba(243,156,18,0.15)),
-                      linear-gradient(rgba(39,174,96,0.15), rgba(39,174,96,0.15));
+    background-image: linear-gradient(rgba(191,102,170,0.15), rgba(191,102,170,0.15)),
+                      linear-gradient(rgba(205,174,45,0.15), rgba(205,174,45,0.15)),
+                      linear-gradient(rgba(97,151,54,0.15), rgba(97,151,54,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -405,9 +425,9 @@ a {
 }
 
 .persons.orgs.events.entity {
-    background-image: linear-gradient(rgba(231,76,60,0.15), rgba(231,76,60,0.15)),
-                      linear-gradient(rgba(155,89,182,0.15), rgba(155,89,182,0.15)),
-                      linear-gradient(rgba(39,174,96,0.15), rgba(39,174,96,0.15));
+    background-image: linear-gradient(rgba(191,102,170,0.15), rgba(191,102,170,0.15)),
+                      linear-gradient(rgba(111,64,189,0.15), rgba(111,64,189,0.15)),
+                      linear-gradient(rgba(97,151,54,0.15), rgba(97,151,54,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -416,9 +436,9 @@ a {
 }
 
 .places.works.orgs.entity {
-    background-image: linear-gradient(rgba(52,152,219,0.15), rgba(52,152,219,0.15)),
-                      linear-gradient(rgba(243,156,18,0.15), rgba(243,156,18,0.15)),
-                      linear-gradient(rgba(155,89,182,0.15), rgba(155,89,182,0.15));
+    background-image: linear-gradient(rgba(25,149,211,0.15), rgba(25,149,211,0.15)),
+                      linear-gradient(rgba(205,174,45,0.15), rgba(205,174,45,0.15)),
+                      linear-gradient(rgba(111,64,189,0.15), rgba(111,64,189,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -427,9 +447,9 @@ a {
 }
 
 .places.works.events.entity {
-    background-image: linear-gradient(rgba(52,152,219,0.15), rgba(52,152,219,0.15)),
-                      linear-gradient(rgba(243,156,18,0.15), rgba(243,156,18,0.15)),
-                      linear-gradient(rgba(39,174,96,0.15), rgba(39,174,96,0.15));
+    background-image: linear-gradient(rgba(25,149,211,0.15), rgba(25,149,211,0.15)),
+                      linear-gradient(rgba(205,174,45,0.15), rgba(205,174,45,0.15)),
+                      linear-gradient(rgba(97,151,54,0.15), rgba(97,151,54,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -438,9 +458,9 @@ a {
 }
 
 .places.orgs.events.entity {
-    background-image: linear-gradient(rgba(52,152,219,0.15), rgba(52,152,219,0.15)),
-                      linear-gradient(rgba(155,89,182,0.15), rgba(155,89,182,0.15)),
-                      linear-gradient(rgba(39,174,96,0.15), rgba(39,174,96,0.15));
+    background-image: linear-gradient(rgba(25,149,211,0.15), rgba(25,149,211,0.15)),
+                      linear-gradient(rgba(111,64,189,0.15), rgba(111,64,189,0.15)),
+                      linear-gradient(rgba(97,151,54,0.15), rgba(97,151,54,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -449,9 +469,9 @@ a {
 }
 
 .works.orgs.events.entity {
-    background-image: linear-gradient(rgba(243,156,18,0.15), rgba(243,156,18,0.15)),
-                      linear-gradient(rgba(155,89,182,0.15), rgba(155,89,182,0.15)),
-                      linear-gradient(rgba(39,174,96,0.15), rgba(39,174,96,0.15));
+    background-image: linear-gradient(rgba(205,174,45,0.15), rgba(205,174,45,0.15)),
+                      linear-gradient(rgba(111,64,189,0.15), rgba(111,64,189,0.15)),
+                      linear-gradient(rgba(97,151,54,0.15), rgba(97,151,54,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -461,10 +481,10 @@ a {
 
 /* Four entity types */
 .persons.places.works.orgs.entity {
-    background-image: linear-gradient(rgba(231,76,60,0.15), rgba(231,76,60,0.15)),
-                      linear-gradient(rgba(52,152,219,0.15), rgba(52,152,219,0.15)),
-                      linear-gradient(rgba(243,156,18,0.15), rgba(243,156,18,0.15)),
-                      linear-gradient(rgba(155,89,182,0.15), rgba(155,89,182,0.15));
+    background-image: linear-gradient(rgba(191,102,170,0.15), rgba(191,102,170,0.15)),
+                      linear-gradient(rgba(25,149,211,0.15), rgba(25,149,211,0.15)),
+                      linear-gradient(rgba(205,174,45,0.15), rgba(205,174,45,0.15)),
+                      linear-gradient(rgba(111,64,189,0.15), rgba(111,64,189,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -473,10 +493,10 @@ a {
 }
 
 .persons.places.works.events.entity {
-    background-image: linear-gradient(rgba(231,76,60,0.15), rgba(231,76,60,0.15)),
-                      linear-gradient(rgba(52,152,219,0.15), rgba(52,152,219,0.15)),
-                      linear-gradient(rgba(243,156,18,0.15), rgba(243,156,18,0.15)),
-                      linear-gradient(rgba(39,174,96,0.15), rgba(39,174,96,0.15));
+    background-image: linear-gradient(rgba(191,102,170,0.15), rgba(191,102,170,0.15)),
+                      linear-gradient(rgba(25,149,211,0.15), rgba(25,149,211,0.15)),
+                      linear-gradient(rgba(205,174,45,0.15), rgba(205,174,45,0.15)),
+                      linear-gradient(rgba(97,151,54,0.15), rgba(97,151,54,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -485,10 +505,10 @@ a {
 }
 
 .persons.places.orgs.events.entity {
-    background-image: linear-gradient(rgba(231,76,60,0.15), rgba(231,76,60,0.15)),
-                      linear-gradient(rgba(52,152,219,0.15), rgba(52,152,219,0.15)),
-                      linear-gradient(rgba(155,89,182,0.15), rgba(155,89,182,0.15)),
-                      linear-gradient(rgba(39,174,96,0.15), rgba(39,174,96,0.15));
+    background-image: linear-gradient(rgba(191,102,170,0.15), rgba(191,102,170,0.15)),
+                      linear-gradient(rgba(25,149,211,0.15), rgba(25,149,211,0.15)),
+                      linear-gradient(rgba(111,64,189,0.15), rgba(111,64,189,0.15)),
+                      linear-gradient(rgba(97,151,54,0.15), rgba(97,151,54,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -497,10 +517,10 @@ a {
 }
 
 .persons.works.orgs.events.entity {
-    background-image: linear-gradient(rgba(231,76,60,0.15), rgba(231,76,60,0.15)),
-                      linear-gradient(rgba(243,156,18,0.15), rgba(243,156,18,0.15)),
-                      linear-gradient(rgba(155,89,182,0.15), rgba(155,89,182,0.15)),
-                      linear-gradient(rgba(39,174,96,0.15), rgba(39,174,96,0.15));
+    background-image: linear-gradient(rgba(191,102,170,0.15), rgba(191,102,170,0.15)),
+                      linear-gradient(rgba(205,174,45,0.15), rgba(205,174,45,0.15)),
+                      linear-gradient(rgba(111,64,189,0.15), rgba(111,64,189,0.15)),
+                      linear-gradient(rgba(97,151,54,0.15), rgba(97,151,54,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -509,10 +529,10 @@ a {
 }
 
 .places.works.orgs.events.entity {
-    background-image: linear-gradient(rgba(52,152,219,0.15), rgba(52,152,219,0.15)),
-                      linear-gradient(rgba(243,156,18,0.15), rgba(243,156,18,0.15)),
-                      linear-gradient(rgba(155,89,182,0.15), rgba(155,89,182,0.15)),
-                      linear-gradient(rgba(39,174,96,0.15), rgba(39,174,96,0.15));
+    background-image: linear-gradient(rgba(25,149,211,0.15), rgba(25,149,211,0.15)),
+                      linear-gradient(rgba(205,174,45,0.15), rgba(205,174,45,0.15)),
+                      linear-gradient(rgba(111,64,189,0.15), rgba(111,64,189,0.15)),
+                      linear-gradient(rgba(97,151,54,0.15), rgba(97,151,54,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -522,11 +542,11 @@ a {
 
 /* All five entity types */
 .persons.places.works.orgs.events.entity {
-    background-image: linear-gradient(rgba(231,76,60,0.15), rgba(231,76,60,0.15)),
-                      linear-gradient(rgba(52,152,219,0.15), rgba(52,152,219,0.15)),
-                      linear-gradient(rgba(243,156,18,0.15), rgba(243,156,18,0.15)),
-                      linear-gradient(rgba(155,89,182,0.15), rgba(155,89,182,0.15)),
-                      linear-gradient(rgba(39,174,96,0.15), rgba(39,174,96,0.15));
+    background-image: linear-gradient(rgba(191,102,170,0.15), rgba(191,102,170,0.15)),
+                      linear-gradient(rgba(25,149,211,0.15), rgba(25,149,211,0.15)),
+                      linear-gradient(rgba(205,174,45,0.15), rgba(205,174,45,0.15)),
+                      linear-gradient(rgba(111,64,189,0.15), rgba(111,64,189,0.15)),
+                      linear-gradient(rgba(97,151,54,0.15), rgba(97,151,54,0.15));
     background-color: transparent;
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
@@ -1278,42 +1298,46 @@ a.reference-black {
 
 /* These rules are now overridden by the general black color rule above
 .places.entity a {
-    color: #3498db !important;
+    color: #067cb2 !important;
 }
 
 .orgs.entity a {
-    color: #9b59b6 !important;
+    color: #6f40bd !important;
 }
 
 .works.entity a {
-    color: #f39c12 !important;
+    color: #8c7501 !important;
 }
 
 .events.entity a {
-    color: #27ae60 !important;
+    color: #4d821d !important;
 }
 */
 
 /* Entity-specific link colors for modal entity lists
    (abgedunkelte Varianten der Entitätsfarben, Kontrast >= 4.5:1 auf Weiß) */
 a.persons {
-    color: #c0392b !important;
+    color: #af579a !important;
 }
 
 a.places {
-    color: #2874a6 !important;
+    color: #067cb2 !important;
 }
 
 a.orgs {
-    color: #9b59b6 !important;
+    color: #6f40bd !important;
 }
 
 a.works {
-    color: #9c6408 !important;
+    color: #8c7501 !important;
 }
 
 a.events {
-    color: #1e8449 !important;
+    color: #4d821d !important;
+}
+
+a.letters {
+    color: #A63437 !important;
 }
 
 .tripleUnderline {
@@ -1707,27 +1731,27 @@ div#map {
 
 /* Typesense search filter badges with consistent events color */
 #refinement-list-persons .ais-RefinementList-count {
-    background-color: #e74c3c !important;
+    background-color: #af579a !important;
     color: white !important;
 }
 
 #refinement-list-places .ais-RefinementList-count {
-    background-color: #3498db !important;
+    background-color: #067cb2 !important;
     color: white !important;
 }
 
 #refinement-list-orgs .ais-RefinementList-count {
-    background-color: #9b59b6 !important;
+    background-color: #6f40bd !important;
     color: white !important;
 }
 
 #refinement-list-works .ais-RefinementList-count {
-    background-color: #f39c12 !important;
+    background-color: #8c7501 !important;
     color: white !important;
 }
 
 #refinement-list-events .ais-RefinementList-count {
-    background-color: #27ae60 !important;
+    background-color: #4d821d !important;
     color: white !important;
 }
 
@@ -1785,27 +1809,27 @@ div#map {
 
 /* Typesense search filter badges with consistent events color */
 #refinement-list-persons .ais-RefinementList-count {
-    background-color: #e74c3c !important;
+    background-color: #af579a !important;
     color: white !important;
 }
 
 #refinement-list-places .ais-RefinementList-count {
-    background-color: #3498db !important;
+    background-color: #067cb2 !important;
     color: white !important;
 }
 
 #refinement-list-orgs .ais-RefinementList-count {
-    background-color: #9b59b6 !important;
+    background-color: #6f40bd !important;
     color: white !important;
 }
 
 #refinement-list-works .ais-RefinementList-count {
-    background-color: #f39c12 !important;
+    background-color: #8c7501 !important;
     color: white !important;
 }
 
 #refinement-list-events .ais-RefinementList-count {
-    background-color: #27ae60 !important;
+    background-color: #4d821d !important;
     color: white !important;
 }
 
@@ -2950,7 +2974,7 @@ html {
     border-radius: 50%;
     margin-right: 7px;
     vertical-align: middle;
-    background: #e74c3c;
+    background: #bf66aa;
 }
 
 /* Layout-Korrekturen Briefseite */

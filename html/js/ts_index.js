@@ -97,11 +97,11 @@ search.addWidgets([
         <h3><a href="${hit.id}.html">${hit.title}</a></h3>
         <p>${hasMatches ? components.Snippet({ hit, attribute: snippetAttribute }) : ''}</p>
         <p>
-        ${hit.persons.map((item) => html`<a href='${item.id}.html'><span class="badge rounded-pill m-1" style="background-color: #e74c3c; color: white;">${truncateLabel(item.label)}</span></a>`)}
-        ${hit.places.map((item) => html`<a href='${item.id}.html'><span class="badge rounded-pill m-1" style="background-color: #3498db; color: white;">${truncateLabel(item.label)}</span></a>`)}
-        ${hit.orgs.map((item) => html`<a href='${item.id}.html'><span class="badge rounded-pill m-1" style="background-color: #9b59b6; color: white;">${truncateLabel(item.label)}</span></a>`)}
-        ${hit.works.map((item) => html`<a href='${item.id}.html'><span class="badge rounded-pill m-1" style="background-color: #f39c12; color: white;">${truncateLabel(item.label)}</span></a>`)}
-        ${hit.events && hit.events.map((item) => html`<a href='${item.id}.html'><span class="badge rounded-pill m-1" style="background-color: #27ae60; color: white;">${truncateLabel(item.label)}</span></a>`)}
+        ${hit.persons.map((item) => html`<a href='${item.id}.html'><span class="badge rounded-pill m-1" style="background-color: #af579a; color: white;">${truncateLabel(item.label)}</span></a>`)}
+        ${hit.places.map((item) => html`<a href='${item.id}.html'><span class="badge rounded-pill m-1" style="background-color: #067cb2; color: white;">${truncateLabel(item.label)}</span></a>`)}
+        ${hit.orgs.map((item) => html`<a href='${item.id}.html'><span class="badge rounded-pill m-1" style="background-color: #6f40bd; color: white;">${truncateLabel(item.label)}</span></a>`)}
+        ${hit.works.map((item) => html`<a href='${item.id}.html'><span class="badge rounded-pill m-1" style="background-color: #8c7501; color: white;">${truncateLabel(item.label)}</span></a>`)}
+        ${hit.events && hit.events.map((item) => html`<a href='${item.id}.html'><span class="badge rounded-pill m-1" style="background-color: #4d821d; color: white;">${truncateLabel(item.label)}</span></a>`)}
         </p>`;
     },
   },
