@@ -42,11 +42,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 } else {
                     // Restore original entity colors
                     const colorMap = {
-                        'persons': '#e74c3c',
-                        'works': '#f39c12',
-                        'places': '#3498db',
-                        'orgs': '#9b59b6',
-                        'events': '#27ae60',
+                        'persons': '#bf66aa',
+                        'works': '#cdae2d',
+                        'places': '#1995d3',
+                        'orgs': '#6f40bd',
+                        'events': '#619736',
                         'letters': '#A63437'
                     };
                     slider.style.backgroundColor = colorMap[entityType];
@@ -865,11 +865,11 @@ document.addEventListener('DOMContentLoaded', function() {
     };
 
     const colorMap = {
-        'person': '#e74c3c',
-        'work': '#f39c12',
-        'org': '#9b59b6',
-        'event': '#27ae60',
-        'place': '#3498db'
+        'person': '#bf66aa',
+        'work': '#cdae2d',
+        'org': '#6f40bd',
+        'event': '#619736',
+        'place': '#1995d3'
     };
 
     function findMatchingEntitySpans(entityId, entityClass) {

@@ -372,7 +372,7 @@
                                             <label class="switch">
                                                 <input type="checkbox" checked="checked"/>
                                                 <span class="i-slider round"
-                                                  style="background-color: #e74c3c;"/>
+                                                  style="background-color: #bf66aa;"/>
                                             </label>
                                             <span class="opt-title"> Personen</span>
                                         </div>
@@ -381,7 +381,7 @@
                                             <label class="switch">
                                                 <input type="checkbox" checked="checked"/>
                                                 <span class="i-slider round"
-                                                  style="background-color: #f39c12;"/>
+                                                  style="background-color: #cdae2d;"/>
                                             </label>
                                             <span class="opt-title"> Werke</span>
                                         </div>
@@ -390,7 +390,7 @@
                                             <label class="switch">
                                                 <input type="checkbox" checked="checked"/>
                                                 <span class="i-slider round"
-                                                  style="background-color: #3498db;"/>
+                                                  style="background-color: #1995d3;"/>
                                             </label>
                                             <span class="opt-title"> Orte</span>
                                         </div>
@@ -399,7 +399,7 @@
                                             <label class="switch">
                                                 <input type="checkbox" checked="checked"/>
                                                 <span class="i-slider round"
-                                                  style="background-color: #9b59b6;"/>
+                                                  style="background-color: #6f40bd;"/>
                                             </label>
                                             <span class="opt-title"> Institutionen</span>
                                         </div>
@@ -408,7 +408,7 @@
                                             <label class="switch">
                                                 <input type="checkbox" checked="checked"/>
                                                 <span class="i-slider round"
-                                                  style="background-color: #27ae60;"/>
+                                                  style="background-color: #619736;"/>
                                             </label>
                                             <span class="opt-title"> Ereignisse</span>
                                         </div>
