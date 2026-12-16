@@ -412,6 +412,17 @@
                                             </label>
                                             <span class="opt-title"> Ereignisse</span>
                                         </div>
+                                        <xsl:if test="descendant::tei:rs[@type = 'letter']">
+                                            <div class="entity-toggle" data-type="letters"
+                                                style="display: block; margin-bottom: 6px;">
+                                                <label class="switch">
+                                                  <input type="checkbox" checked="checked"/>
+                                                  <span class="i-slider round"
+                                                  style="background-color: #A63437;"/>
+                                                </label>
+                                                <span class="opt-title"> Briefe</span>
+                                            </div>
+                                        </xsl:if>
                                     </div>
                                 </div>
                             </div>
@@ -2088,6 +2099,16 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer
             </xsl:when>
         </xsl:choose>
     </xsl:template>
+    <!-- Titel eines verlinkten Briefs (rs[@type='letter']) aus dessen TEI-Datei -->
+    <xsl:template name="brief-titel" as="xs:string?">
+        <xsl:param name="id" as="xs:string"/>
+        <xsl:variable name="pfad" select="concat('../data/editions/', $id, '.xml')"/>
+        <xsl:if test="doc-available($pfad)">
+            <xsl:sequence
+                select="normalize-space(doc($pfad)/tei:TEI/tei:teiHeader/tei:fileDesc/tei:titleStmt/tei:title[@level = 'a'][1])"
+            />
+        </xsl:if>
+    </xsl:template>
     <xsl:template name="rsmodal">
         <xsl:param name="modalId" as="xs:string"/>
         <xsl:param name="back" as="node()?"/>
@@ -2102,10 +2123,24 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer
                     </div>
                     <div class="modal-body">
                         <ul>
-                            <xsl:for-each select="tokenize($modalId, 'pmb')">
-                                <xsl:variable name="current" select="concat('pmb', .)"
-                                    as="xs:string"/>
-                                <xsl:if test=". != ''">
+                            <xsl:for-each
+                                select="tokenize(normalize-space(replace($modalId, '(pmb\d+|L\d+)', ' $1 ')), ' ')">
+                                <xsl:variable name="current" select="." as="xs:string"/>
+                                <xsl:if test="matches(., '^L\d+$')">
+                                    <li>
+                                        <xsl:variable name="briefTitel" as="xs:string?">
+                                            <xsl:call-template name="brief-titel">
+                                                <xsl:with-param name="id" select="$current"/>
+                                            </xsl:call-template>
+                                        </xsl:variable>
+                                        <a href="{$current}.html" class="letters">
+                                            <xsl:value-of
+                                                select="if (normalize-space($briefTitel) != '') then $briefTitel else $current"
+                                            />
+                                        </a>
+                                    </li>
+                                </xsl:if>
+                                <xsl:if test=". != '' and not(matches(., '^L\d+$'))">
                                     <li>
                                         <xsl:variable name="eintrag"
                                             select="$back//tei:*[@xml:id = $current][1]"
@@ -2193,6 +2228,9 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer
                 <xsl:when test="@type = 'event'">
                     <xsl:text>events</xsl:text>
                 </xsl:when>
+                <xsl:when test="@type = 'letter'">
+                    <xsl:text>letters</xsl:text>
+                </xsl:when>
             </xsl:choose>
         </xsl:variable>
         <span>
@@ -2203,6 +2241,16 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer
                 <xsl:attribute name="href">
                     <xsl:value-of select="concat(replace(@ref, '#', ''), '.html')"/>
                 </xsl:attribute>
+                <xsl:if test="@type = 'letter'">
+                    <xsl:variable name="briefTitel" as="xs:string?">
+                        <xsl:call-template name="brief-titel">
+                            <xsl:with-param name="id" select="replace(@ref, '#', '')"/>
+                        </xsl:call-template>
+                    </xsl:variable>
+                    <xsl:if test="normalize-space($briefTitel) != ''">
+                        <xsl:attribute name="title" select="$briefTitel"/>
+                    </xsl:if>
+                </xsl:if>
                 <xsl:choose>
                     <xsl:when
                         test="ancestor::tei:hi[@rend = 'pre-print'] and not(ancestor::tei:note)">
@@ -2290,6 +2338,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer
                 <xsl:when test="@type = 'place'">places</xsl:when>
                 <xsl:when test="@type = 'org'">orgs</xsl:when>
                 <xsl:when test="@type = 'event'">events</xsl:when>
+                <xsl:when test="@type = 'letter'">letters</xsl:when>
                 <xsl:otherwise/>
             </xsl:choose>
         </xsl:variable>
@@ -2324,6 +2373,9 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer
                 <xsl:when test="@type = 'event'">
                     <xsl:text>events</xsl:text>
                 </xsl:when>
+                <xsl:when test="@type = 'letter'">
+                    <xsl:text>letters</xsl:text>
+                </xsl:when>
             </xsl:choose>
         </xsl:variable>
         <span>
@@ -2334,6 +2386,16 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer
                 <xsl:attribute name="href">
                     <xsl:value-of select="concat(replace(@ref, '#', ''), '.html')"/>
                 </xsl:attribute>
+                <xsl:if test="@type = 'letter'">
+                    <xsl:variable name="briefTitel" as="xs:string?">
+                        <xsl:call-template name="brief-titel">
+                            <xsl:with-param name="id" select="replace(@ref, '#', '')"/>
+                        </xsl:call-template>
+                    </xsl:variable>
+                    <xsl:if test="normalize-space($briefTitel) != ''">
+                        <xsl:attribute name="title" select="$briefTitel"/>
+                    </xsl:if>
+                </xsl:if>
                 <xsl:choose>
                     <xsl:when test="ancestor::tei:hi[@rend = 'pre-print'][ancestor::tei:note]">
                         <xsl:attribute name="class">
@@ -2411,6 +2473,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer
                 <xsl:variable name="ref" select="."/>
                 <xsl:variable name="entity" select="$back//tei:*[@xml:id = $ref][1]"/>
                 <xsl:choose>
+                    <xsl:when test="matches($ref, '^L\d+$')">letters</xsl:when>
                     <xsl:when test="$entity/name() = 'person'">persons</xsl:when>
                     <xsl:when test="$entity/name() = 'place'">places</xsl:when>
                     <xsl:when test="$entity/name() = 'org'">orgs</xsl:when>
@@ -2424,6 +2487,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer
                             <xsl:when test="$current-element/@type = 'org'">orgs</xsl:when>
                             <xsl:when test="$current-element/@type = 'work'">works</xsl:when>
                             <xsl:when test="$current-element/@type = 'event'">events</xsl:when>
+                            <xsl:when test="$current-element/@type = 'letter'">letters</xsl:when>
                         </xsl:choose>
                     </xsl:otherwise>
                 </xsl:choose>
@@ -2450,6 +2514,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer
                 <xsl:variable name="ref" select="."/>
                 <xsl:variable name="entity" select="$back//tei:*[@xml:id = $ref][1]"/>
                 <xsl:choose>
+                    <xsl:when test="matches($ref, '^L\d+$')">letters</xsl:when>
                     <xsl:when test="$entity/name() = 'person'">persons</xsl:when>
                     <xsl:when test="$entity/name() = 'place'">places</xsl:when>
                     <xsl:when test="$entity/name() = 'org'">orgs</xsl:when>
@@ -2463,6 +2528,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer
                             <xsl:when test="$current-element/@type = 'org'">orgs</xsl:when>
                             <xsl:when test="$current-element/@type = 'work'">works</xsl:when>
                             <xsl:when test="$current-element/@type = 'event'">events</xsl:when>
+                            <xsl:when test="$current-element/@type = 'letter'">letters</xsl:when>
                         </xsl:choose>
                     </xsl:otherwise>
                 </xsl:choose>

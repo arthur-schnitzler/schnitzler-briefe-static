@@ -242,6 +242,33 @@ a {
     color: white !important;
 }
 
+/* Briefverweise (rs[@type='letter']) im Projekt-Rot. Weil die Personen
+   ebenfalls rötlich hinterlegt sind, zusätzlich eine durchgezogene
+   Unterstreichung in Projekt-Rot zur Unterscheidung. */
+.letters.entity {
+    position: relative;
+    transition: background-color 0.2s ease, background-image 0.2s ease;
+    hyphens: none;
+    -webkit-hyphens: none;
+    -moz-hyphens: none;
+    -ms-hyphens: none;
+    background-color: rgba(166, 52, 55, 0.12);
+    border-bottom: 2px solid #A63437;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    display: inline;
+    line-height: 1.4;
+}
+
+.letters.entity:hover {
+    background-color: #A63437 !important;
+    color: white !important;
+}
+
+.letters.entity.entity-hidden {
+    border-bottom-color: transparent;
+}
+
 /* Hidden state for entities when toggled off */
 .entity.entity-hidden {
     background: none !important;
@@ -1314,6 +1341,10 @@ a.works {
 
 a.events {
     color: #1e8449 !important;
+}
+
+a.letters {
+    color: #A63437 !important;
 }
 
 .tripleUnderline {

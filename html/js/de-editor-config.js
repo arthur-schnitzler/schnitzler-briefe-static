@@ -46,7 +46,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         'works': '#f39c12',
                         'places': '#3498db',
                         'orgs': '#9b59b6',
-                        'events': '#27ae60'
+                        'events': '#27ae60',
+                        'letters': '#A63437'
                     };
                     slider.style.backgroundColor = colorMap[entityType];
                 }
