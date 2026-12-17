@@ -3087,3 +3087,23 @@ main.wp-transcript .transcript .row {
         margin: 0 !important;
     }
 }
+
+/* Ein-/ausklappbarer Infotext am Seitenanfang (Partial xslt/partials/info-box.xsl,
+   z. B. Postwege, Ereignisse). Die Box ist auf eine gut lesbare Zeilenlänge begrenzt. */
+.info-box-wrap {
+  margin-bottom: 1rem;
+}
+.info-box-toggle {
+  margin-bottom: .5rem;
+}
+.info-box {
+  max-width: 70ch;
+  margin-bottom: 0;
+  line-height: 1.5;
+}
+.info-box p {
+  margin-bottom: .6em;
+}
+.info-box p:last-child {
+  margin-bottom: 0;
+}
