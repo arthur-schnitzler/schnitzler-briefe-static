@@ -56,12 +56,7 @@ function blendColor(weights) {
 // Station (Sendeort) und letzte Station (Empfangsort) eindeutig Schnitzler bzw.
 // Briefpartner (je nach Richtung); Zwischenstationen bekommen die Gesamtfarbe des
 // Briefs. Sendeort = Empfangsort (einstufiger Postweg) zählt für beide Rollen.
-//
-// Mit wienIds (Set der Orts-IDs in Wien) bleiben nur Etappen zwischen zwei verschiedenen
-// Orten in Wien übrig, und nur deren Stationen werden zu Punkten. Etappen von oder nach
-// außerhalb fallen weg, ebenso Briefe innerhalb ein und desselben Ortes (z.B. Wien -> Wien),
-// die keine Verbindung ergeben, die sich zeichnen ließe.
-function buildFromRows(rows, wienIds) {
+function buildFromRows(rows) {
     var segmentWeights = new Map(); // "fromId|toId|color" -> weight
     var pointWeights = new Map();   // ortId -> { farbe: gewicht }
     var pointLetters = new Map();   // ortId -> { von: Briefe von Schnitzler, an: Briefe an Schnitzler }
@@ -79,15 +74,10 @@ function buildFromRows(rows, wienIds) {
         var stations = (data.routeids || '').split('|').filter(function(id) { return id; });
         if (!stations.length) return;
 
-        // Stationen, die an einer gezeichneten Etappe beteiligt sind (ohne Wien-Filter alle)
-        var used = stations.map(function() { return !wienIds; });
         var seenPlaces = new Set(); // jeder Brief zählt pro Ort nur einmal
 
         stations.slice(1).forEach(function(toId, idx) {
             var fromId = stations[idx];
-            if (wienIds && !(fromId !== toId && wienIds.has(fromId) && wienIds.has(toId))) return;
-            used[idx] = true;
-            used[idx + 1] = true;
             var key = fromId + '|' + toId + '|' + lineColor;
             segmentWeights.set(key, (segmentWeights.get(key) || 0) + 1);
         });
@@ -96,7 +86,6 @@ function buildFromRows(rows, wienIds) {
         var empfangsortFarbe = kategorie === 'as-empf' ? COLOR_VON_SCHNITZLER : COLOR_AN_SCHNITZLER;
 
         stations.forEach(function(id, i) {
-            if (!used[i]) return;
             if (id && !seenPlaces.has(id) && kategorie !== 'umfeld') {
                 seenPlaces.add(id);
                 if (!pointLetters.has(id)) pointLetters.set(id, { von: 0, an: 0 });
@@ -137,8 +126,10 @@ function lineTooltip(from, to, seg) {
 
 const OVERVIEW_CENTER = [48, 16];
 const OVERVIEW_ZOOM = 4;
-const WIEN_CENTER = [48.2082, 16.3738];
-const WIEN_ZOOM = 13;
+// Sprungmarken (Auswahlfeld "Zu Ort springen"): Stationen, die weiter als SPRUNG_RADIUS_M vom
+// Ort entfernt liegen, zählen nicht zum Ausschnitt (Ausreißer in der Orts-Hierarchie).
+const SPRUNG_RADIUS_M = 20000;
+const SPRUNG_MAX_ZOOM = 13;
 
 async function createKarte1() {
     const csvUrl = 'https://raw.githubusercontent.com/arthur-schnitzler/schnitzler-briefe-charts/main/netzwerke/postwege_weights_directed/postwege_weights_directed.csv';
@@ -177,13 +168,8 @@ async function createKarte1() {
         });
     });
 
-    // IDs (ohne "pmb") aller Orte in Wien. correspaction.xsl ermittelt sie aus der
-    // located_in_place-Hierarchie in listplace.xml: Wien (pmb50), die Bezirke (pmb51-pmb73)
-    // und alle Orte, die einen von ihnen als Vorfahren haben.
-    const wienIds = new Set((document.getElementById('container').dataset.wienIds || '').split(' ').filter(Boolean));
-
     // Zeichnet Liniensegmente + Ortspunkte neu; wird bei jedem Neuaufbau der Karte aufgerufen
-    // (initial, bei gefilterter Tabelle, beim Umschalten des Wien-Switches).
+    // (initial, bei gefilterter Tabelle).
     function render(built) {
         linesLayer.clearLayers();
         citiesLayer.clearLayers();
@@ -227,24 +213,12 @@ async function createKarte1() {
 
     let lastRows = [];
     let rowsFiltered = false; // Tabelle per Headerfilter eingeschränkt: Ausschnitt folgt dem Filter
-    let wienOnly = false;     // Switch "Nur Verbindungen innerhalb Wiens"
+    let lastBounds = null;    // Umfang der zuletzt gezeichneten Verbindungen
 
-    // Hinweis auf der Karte, falls im Wien-Modus keine Verbindung übrig bleibt
-    const wienHinweis = L.control({ position: 'topright' });
-    wienHinweis.onAdd = function() {
-        const div = L.DomUtil.create('div', 'leaflet-bar');
-        div.setAttribute('role', 'status');
-        div.style.cssText = 'display:none; max-width:280px; background:#fff; padding:6px 10px;';
-        div.textContent = 'Keine Verbindungen innerhalb Wiens in der aktuellen Auswahl.';
-        return div;
-    };
-    wienHinweis.addTo(map);
-
-    // Baut die Karte aus den aktuellen Tabellenzeilen im aktuellen Modus (alle Verbindungen bzw.
-    // nur Verbindungen innerhalb Wiens). Liefert den Umfang der gezeichneten Verbindungen oder
-    // null, wenn keine übrig ist.
+    // Baut die Karte aus den aktuellen Tabellenzeilen. Liefert den Umfang der gezeichneten
+    // Verbindungen oder null, wenn keine übrig ist.
     function redraw() {
-        const built = buildFromRows(lastRows, wienOnly ? wienIds : null);
+        const built = buildFromRows(lastRows);
         render(built);
         const pts = [];
         built.lineSegments.forEach(function(seg) {
@@ -253,23 +227,25 @@ async function createKarte1() {
             if (from) pts.push([from.lat, from.lon]);
             if (to) pts.push([to.lat, to.lon]);
         });
-        const bounds = pts.length ? L.latLngBounds(pts) : null;
-        wienHinweis.getContainer().style.display = wienOnly && !bounds ? 'block' : 'none';
-        return bounds;
+        lastBounds = pts.length ? L.latLngBounds(pts) : null;
+        return lastBounds;
     }
 
-    // Fliegt nach dem Wechsel des Modus (Wien-Switch, Filter aufgehoben) auf den passenden
-    // Kartenausschnitt: Wien-Modus -> alle Verbindungen in Wien (ohne Treffer: Wien-Mitte),
-    // sonst gefilterte Tabelle -> deren Verbindungen, sonst Gesamtübersicht.
+    // Fliegt auf die Gesamtübersicht: bei gefilterter Tabelle auf deren Verbindungen, sonst auf
+    // die Ausgangsansicht.
     function flyToView(bounds) {
-        if (wienOnly) {
-            if (bounds) map.flyToBounds(bounds, { padding: [25, 25] });
-            else map.flyTo(WIEN_CENTER, WIEN_ZOOM);
-        } else if (rowsFiltered && bounds) {
+        if (rowsFiltered && bounds) {
             map.flyToBounds(bounds.pad(0.2));
         } else {
             map.flyTo(OVERVIEW_CENTER, OVERVIEW_ZOOM);
         }
+    }
+
+    // Folgt die Karte einem Filter, gilt die Sprungmarke nicht mehr; das Auswahlfeld steht dann
+    // wieder auf "Gesamtübersicht".
+    function resetSprungmarke() {
+        const select = document.getElementById('ort-sprung');
+        if (select) select.value = '';
     }
 
     window.postwegeMap = {
@@ -283,6 +259,7 @@ async function createKarte1() {
         setConnections(rows) {
             lastRows = rows;
             rowsFiltered = true;
+            resetSprungmarke();
             locationsReady.then(function() {
                 const bounds = redraw();
                 if (bounds) map.fitBounds(bounds.pad(0.2));
@@ -295,6 +272,7 @@ async function createKarte1() {
             const wasFiltered = rowsFiltered;
             lastRows = rows;
             rowsFiltered = false;
+            if (wasFiltered) resetSprungmarke();
             locationsReady.then(function() {
                 const bounds = redraw();
                 if (wasFiltered) flyToView(bounds);
@@ -303,12 +281,28 @@ async function createKarte1() {
         reset() {
             locationsReady.then(redraw);
         },
-        // Switch "Nur Verbindungen innerhalb Wiens" (siehe correspaction.xsl): zeigt nur die
-        // Verbindungen zwischen Orten in Wien und fliegt auf sie; ausgeschaltet kommen wieder alle
-        // Verbindungen.
-        setWienOnly(flag) {
-            wienOnly = !!flag;
-            locationsReady.then(function() { flyToView(redraw()); });
+        // Auswahlfeld "Zu Ort springen" (siehe correspaction.xsl): fliegt auf den gewählten Ort,
+        // ohne etwas auszublenden. Der Ausschnitt umfasst den Ort selbst und seine Stationen
+        // (data-orte, z. B. Adressen und Postämter in Wien) im Umkreis von SPRUNG_RADIUS_M.
+        // Die leere Auswahl ("Gesamtübersicht") führt zurück zur Übersicht.
+        jumpTo(option) {
+            if (!option || !option.value) {
+                locationsReady.then(function() { flyToView(lastBounds); });
+                return;
+            }
+            const center = L.latLng(parseFloat(option.dataset.lat), parseFloat(option.dataset.lon));
+            if (isNaN(center.lat) || isNaN(center.lng)) return;
+            const ids = (option.dataset.orte || '').split(' ').filter(Boolean);
+            locationsReady.then(function() {
+                const pts = [center];
+                ids.forEach(function(id) {
+                    const loc = locations.get(id);
+                    if (!loc) return;
+                    const ll = L.latLng(loc.lat, loc.lon);
+                    if (map.distance(center, ll) <= SPRUNG_RADIUS_M) pts.push(ll);
+                });
+                map.flyToBounds(L.latLngBounds(pts), { padding: [25, 25], maxZoom: SPRUNG_MAX_ZOOM });
+            });
         }
     };
 }
