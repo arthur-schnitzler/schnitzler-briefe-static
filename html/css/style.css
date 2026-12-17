@@ -2934,6 +2934,11 @@ html {
     align-items: start;
     margin-top: 2em;
 }
+.ent-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
 .ent-group {
     background: #fff;
     border: 1px solid #dee2e6;

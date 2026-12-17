@@ -861,7 +861,8 @@ document.addEventListener('DOMContentLoaded', function() {
         'work': 'works',
         'org': 'orgs',
         'event': 'events',
-        'place': 'places'
+        'place': 'places',
+        'letter': 'letters'
     };
 
     const colorMap = {
@@ -869,7 +870,18 @@ document.addEventListener('DOMContentLoaded', function() {
         'work': '#cdae2d',
         'org': '#6f40bd',
         'event': '#619736',
-        'place': '#1995d3'
+        'place': '#1995d3',
+        'letter': '#A63437'
+    };
+
+    // Dunkle Varianten (>= 4,5:1 zu Weiß) für die Hervorhebung mit weißer Schrift
+    const inkMap = {
+        'person': '#af579a',
+        'work': '#8c7501',
+        'org': '#6f40bd',
+        'event': '#4d821d',
+        'place': '#067cb2',
+        'letter': '#A63437'
     };
 
     function findMatchingEntitySpans(entityId, entityClass) {
@@ -904,6 +916,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const entityType = container.getAttribute('data-type');
         const entityClass = typeToClassMap[entityType];
         const entityColor = colorMap[entityType];
+        const entityInk = inkMap[entityType];
         const slider = toggle.nextElementSibling;
 
         const matchingEntities = findMatchingEntitySpans(entityId, entityClass);
@@ -912,7 +925,11 @@ document.addEventListener('DOMContentLoaded', function() {
             slider.style.backgroundColor = entityColor;
             matchingEntities.forEach(function(span) {
                 // Use setProperty with 'important' to override any entity-hidden CSS rule
-                span.style.setProperty('background-color', entityColor, 'important');
+                span.style.setProperty('background-color', entityInk, 'important');
+                span.style.setProperty('color', '#fff', 'important');
+                span.querySelectorAll('a').forEach(function(a) {
+                    a.style.setProperty('color', '#fff', 'important');
+                });
                 span.style.padding = '2px 4px';
                 span.style.borderRadius = '3px';
             });
@@ -920,6 +937,10 @@ document.addEventListener('DOMContentLoaded', function() {
             slider.style.backgroundColor = '#ccc';
             matchingEntities.forEach(function(span) {
                 span.style.removeProperty('background-color');
+                span.style.removeProperty('color');
+                span.querySelectorAll('a').forEach(function(a) {
+                    a.style.removeProperty('color');
+                });
                 span.style.padding = '';
                 span.style.borderRadius = '';
             });
