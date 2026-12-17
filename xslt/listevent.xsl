@@ -37,12 +37,8 @@
                                 <xsl:call-template name="info-box">
                                     <xsl:with-param name="id" select="'event-info'"/>
                                     <xsl:with-param name="content">
-                                        <p>Hier werden »Ereignisse« im engeren Sinne verstanden: als eine kulturelle Veranstaltung.
-                                            Mit dem Auszeichnen von Ereignisse wurde erst nach sechs Jahren des Projekts begonnen,
-                                            so dass diese in den bis dahin publizierten
-                                            Briefen noch nicht vorhanden sind. Wir sind daran, diese nachzutragen. Es empfiehlt sich trotzdem, nach bestimmten
-                                            Veranstaltungen auch über die Werke zu suchen, die aufgeführt wurden.</p>
-                                        <p>Für Ereignisse, die von Schnitzler besucht wurden, gibt es eine separate Website: <a href="https://schnitzler-kultur.acdh.oeaw.at">https://schnitzler-kultur.acdh.oeaw.at</a>.</p>
+                                        <p>Hier werden »Ereignisse« im engeren Sinne verstanden: als eine kulturelle Veranstaltung.</p>
+                                        <p>Für Ereignisse, die von Schnitzler besucht wurden, existiert eine separate Website: <a href="https://schnitzler-kultur.acdh.oeaw.at">https://schnitzler-kultur.acdh.oeaw.at</a>.</p>
                                     </xsl:with-param>
                                 </xsl:call-template>
                                 <table class="table table-sm display" id="tabulator-table-event">
