@@ -8,23 +8,39 @@
     <xsl:import href="partials/html_footer.xsl"/>
     <xsl:output encoding="UTF-8" media-type="text/html" method="xhtml" version="1.0" indent="yes"
         omit-xml-declaration="yes"/>
-    <!-- Orte in Wien (für den Switch "Nur Verbindungen innerhalb Wiens"): Wien (pmb50), die
-         Bezirke (pmb51–pmb73) und jeder Ort, der direkt oder über Zwischenstufen (Straße, Haus,
-         Postamt …) per located_in_place in einem davon liegt, d. h. einen von ihnen als Vorfahren
-         hat. Die Menge wird von diesen Wurzeln abwärts aufgebaut, bis nichts mehr dazukommt; die
-         Wurzeln zählen auch dann, wenn sie selbst keinen Eintrag in listplace.xml haben. -->
+    <!-- Sprungmarken (Auswahlfeld "Zu Ort springen"): Wien und danach alphabetisch die anderen
+         Orte, an denen mindestens $sprungziel-min-briefe Briefe Station machten. Welcher Ort zu
+         welcher Stadt gehört, steht in schnitzler-briefe-cmif.xml: Sie enthält dieselben Briefe mit
+         denselben Stationen wie die Briefe selbst, die Orte sind aber durch den übergeordneten Ort
+         ersetzt (z. B. Wien statt einer Adresse in Wien). Fehlt die Datei oder ein Brief darin,
+         zählen für diesen Brief die genauen Orte. -->
+    <xsl:variable name="sprungziel-min-briefe" select="10"/>
     <xsl:variable name="listplace" select="document('../data/indices/listplace.xml')"/>
-    <xsl:key name="place-by-parent" match="tei:place"
-        use="tei:location[@type = 'located_in_place']/tei:placeName/@key"/>
-    <xsl:function name="local:orte-in" as="xs:string*">
-        <xsl:param name="ids" as="xs:string*"/>
-        <xsl:variable name="erweitert" as="xs:string*"
-            select="distinct-values(($ids, for $p in key('place-by-parent', $ids, $listplace) return string($p/@xml:id)))"/>
-        <xsl:sequence
-            select="if (count($erweitert) = count($ids)) then $ids else local:orte-in($erweitert)"/>
-    </xsl:function>
-    <xsl:variable name="wien-ids" as="xs:string*"
-        select="local:orte-in(for $n in 50 to 73 return concat('pmb', $n))"/>
+    <xsl:key name="place-by-id" match="tei:place" use="@xml:id"/>
+    <xsl:variable name="cmif-staedte-pfad" select="'../data/indices/schnitzler-briefe-cmif.xml'"/>
+    <xsl:variable name="cmif-staedte"
+        select="if (doc-available($cmif-staedte-pfad)) then doc($cmif-staedte-pfad) else ()"/>
+    <xsl:key name="cmif-brief" match="tei:correspDesc" use="@xml:id"/>
+    <!-- je Station eines Briefs "Stadt-ID genaue-ID Brief-ID" (IDs ohne "pmb") -->
+    <xsl:variable name="stadt-ort-paare" as="xs:string*">
+        <xsl:for-each select="collection('../data/editions/?select=*.xml')/tei:TEI">
+            <xsl:variable name="brief-id"
+                select="replace(tokenize(document-uri(/), '/')[last()], '\.xml$', '')"/>
+            <xsl:variable name="cd" select="tei:teiHeader[1]/tei:profileDesc[1]/tei:correspDesc[1]"/>
+            <xsl:variable name="stadt-cd" as="element(tei:correspDesc)?"
+                select="((if ($cmif-staedte) then key('cmif-brief', $brief-id, $cmif-staedte) else ()), $cd)[1]"/>
+            <xsl:for-each select="$cd/tei:correspAction">
+                <xsl:variable name="i" select="position()"/>
+                <xsl:variable name="genau" select="string(tei:placeName[1]/@ref)"/>
+                <xsl:variable name="stadt"
+                    select="string($stadt-cd/tei:correspAction[$i]/tei:placeName[1]/@ref)"/>
+                <xsl:if test="starts-with($genau, '#pmb') and starts-with($stadt, '#pmb')">
+                    <xsl:sequence
+                        select="concat(substring-after($stadt, '#pmb'), ' ', substring-after($genau, '#pmb'), ' ', $brief-id)"/>
+                </xsl:if>
+            </xsl:for-each>
+        </xsl:for-each>
+    </xsl:variable>
     <xsl:template match="/">
         <xsl:variable name="doc_title" select="'Postwege'"/>
         <xsl:text disable-output-escaping="yes">&lt;!DOCTYPE html&gt;</xsl:text>
@@ -51,12 +67,11 @@
                             </div>
                             <div class="card-body">
                                 <div id="container"
-                                    data-wien-ids="{string-join(for $id in $wien-ids return replace($id, '^pmb', ''), ' ')}"
                                     style="height:600px; width:100%; margin: 0 auto 20px; border-radius:4px;"/>
                                 <script src="js/postwege_weights_directed.js"/>
                                 <style type="text/css">
                                     #toggle-uncertain:checked { background-color: #A63437; border-color: #A63437; }
-                                    #toggle-wien-view:checked { background-color: #A63437; border-color: #A63437; }
+                                    #ort-sprung { width: auto; max-width: 100%; }
                                 </style>
                                 <div class="mb-2">
                                     <button type="button" class="btn btn-sm btn-outline-secondary"
@@ -77,14 +92,46 @@
                                         die an ihn gerichtet waren. Umfeldbriefe sind in  <span style="color:#68825b;">grün</span>  dargestellt.</p>
                                    <p>Derzeit ist es nicht möglich, Absendeorte statt über die Adresse über
                             den übergeordneten Ort (z. B. Wien) zu finden. An der Behebung wird gearbeitet.</p>
+                                    <p>Über das Auswahlfeld »Zu Ort springen« zeigt die Karte
+                                        Wien oder einen anderen häufigen Ort im Ausschnitt; alle
+                                        Verbindungen bleiben dabei sichtbar.</p>
                                     <p class="mb-0">Die Tabelle darunter steuert die Karte: Wenn Sie
                                         in den Spaltenköpfen filtern, zeigt die Karte nur die
                                         passenden Briefe.</p>
                                 </div>
                                 <div class="d-flex flex-wrap align-items-center mb-3" style="column-gap: 1.5rem; row-gap: .5rem;">
-                                    <div class="form-check form-switch mb-0">
-                                        <input class="form-check-input" type="checkbox" id="toggle-wien-view"/>
-                                        <label class="form-check-label" for="toggle-wien-view">Nur Verbindungen innerhalb Wiens</label>
+                                    <div class="d-flex align-items-center" style="gap: .5rem;">
+                                        <label class="mb-0 text-nowrap" for="ort-sprung">Zu Ort springen:</label>
+                                        <!-- Optionen: Wien zuerst, dann alphabetisch; data-orte = die genauen
+                                             Orte (Stationen), die zu diesem Ort gehören, für den Kartenausschnitt -->
+                                        <select class="form-select form-select-sm" id="ort-sprung">
+                                            <option value="">Gesamtübersicht</option>
+                                            <xsl:for-each-group select="$stadt-ort-paare"
+                                                group-by="tokenize(., ' ')[1]">
+                                                <xsl:sort select="current-grouping-key() != '50'"/>
+                                                <!-- alphabetisch ohne Diakritika; Leerzeichen zählen mit
+                                                     (Bad Ischl vor Baden bei Wien) -->
+                                                <xsl:sort
+                                                    select="replace(normalize-unicode(lower-case(normalize-space(key('place-by-id', concat('pmb', current-grouping-key()), $listplace)[1]/tei:placeName[1])), 'NFD'), '\p{M}', '')"/>
+                                                <xsl:variable name="id" select="current-grouping-key()"/>
+                                                <xsl:variable name="ort"
+                                                    select="key('place-by-id', concat('pmb', $id), $listplace)[1]"/>
+                                                <xsl:variable name="geo"
+                                                    select="tokenize(normalize-space(string($ort/tei:location[@type = 'coords'][1]/tei:geo[1])), ' ')"/>
+                                                <xsl:variable name="breite" select="translate(string($geo[1]), ',', '.')"/>
+                                                <xsl:variable name="laenge" select="translate(string($geo[2]), ',', '.')"/>
+                                                <xsl:variable name="briefe"
+                                                    select="count(distinct-values(for $p in current-group() return tokenize($p, ' ')[3]))"/>
+                                                <xsl:if
+                                                    test="($id = '50' or $briefe ge $sprungziel-min-briefe) and $breite castable as xs:decimal and $laenge castable as xs:decimal and not(starts-with(string($ort/tei:desc[@type = 'entity_type'][1]), 'A.PCL'))">
+                                                    <option value="{$id}" data-lat="{xs:decimal($breite)}"
+                                                        data-lon="{xs:decimal($laenge)}"
+                                                        data-orte="{string-join(distinct-values(($id, for $p in current-group() return tokenize($p, ' ')[2])), ' ')}">
+                                                        <xsl:value-of select="normalize-space($ort/tei:placeName[1])"/>
+                                                    </option>
+                                                </xsl:if>
+                                            </xsl:for-each-group>
+                                        </select>
                                     </div>
                                     <div class="form-check form-switch mb-0">
                                         <input class="form-check-input" type="checkbox" id="toggle-uncertain" checked="checked"/>
@@ -412,9 +459,10 @@
                             // (liefert routeIds + kategorie je Brief für die Einfärbung der Karte)
                             table.on("tableBuilt", function() {
                                 window.postwegeMap.init(table.getData());
-                                // Browser können den Zustand des Switches beim Neuladen wiederherstellen
-                                if (document.getElementById("toggle-wien-view").checked) {
-                                    window.postwegeMap.setWienOnly(true);
+                                // Browser können die Auswahl beim Neuladen wiederherstellen
+                                var ortSprung = document.getElementById("ort-sprung");
+                                if (ortSprung.value) {
+                                    window.postwegeMap.jumpTo(ortSprung.options[ortSprung.selectedIndex]);
                                 }
                             });
 
@@ -441,10 +489,10 @@
                                 this.lastChild.textContent = open ? " Infotext ausblenden" : " Infotext anzeigen";
                             });
 
-                            // Toggle: alle Verbindungen / nur Verbindungen zwischen Orten in Wien
-                            document.getElementById("toggle-wien-view").addEventListener("change", function() {
+                            // Sprungmarke: Karte auf den gewählten Ort ausrichten (blendet nichts aus)
+                            document.getElementById("ort-sprung").addEventListener("change", function() {
                                 if (!window.postwegeMap) return;
-                                window.postwegeMap.setWienOnly(this.checked);
+                                window.postwegeMap.jumpTo(this.options[this.selectedIndex]);
                             });
 
                             // Toggle: unsichere Datierungen aus-/einblenden
