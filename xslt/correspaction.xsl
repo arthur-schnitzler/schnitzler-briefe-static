@@ -22,6 +22,39 @@
     <xsl:variable name="cmif-staedte"
         select="if (doc-available($cmif-staedte-pfad)) then doc($cmif-staedte-pfad) else ()"/>
     <xsl:key name="cmif-brief" match="tei:correspDesc" use="@xml:id"/>
+    <xsl:key name="place-by-parent" match="tei:place"
+        use="tei:location[@type = 'located_in_place']/tei:placeName/@key"/>
+    <xsl:function name="local:json-string" as="xs:string">
+        <xsl:param name="s" as="xs:string"/>
+        <xsl:sequence
+            select="concat('&quot;', replace(replace($s, '\\', '\\\\'), '&quot;', '\\&quot;'), '&quot;')"/>
+    </xsl:function>
+    <!-- Switch "ortsgenau / hausgenau": Hausgenau zeigt die Orte wie in den Briefen (identisch mit
+         schnitzler-briefe-cmif_precise-location.xml), ortsgenau die übergeordneten Orte aus
+         schnitzler-briefe-cmif.xml. Deren Koordinaten bekommt die Karte als JSON am #container
+         (data-stadt-orte, {"50": [Breite, Länge, "Wien", true], …}), weil die Koordinaten-CSV nur
+         genaue Orte kennt. Koordinaten aus listplace.xml; hat ein Ort dort keinen Eintrag (manche
+         Orte kommen nur als übergeordneter Ort vor), die des ersten Orts, der in ihm liegt. Der
+         letzte Wert sagt, ob es eine Ortsseite gibt (die Ortsseiten entstehen aus listplace.xml). -->
+    <xsl:variable name="stadt-orte-json" as="xs:string">
+        <xsl:variable name="eintraege" as="xs:string*">
+            <xsl:for-each-group
+                select="$cmif-staedte//tei:correspAction/tei:placeName[starts-with(@ref, '#pmb')]"
+                group-by="substring-after(@ref, '#')">
+                <xsl:variable name="id" select="current-grouping-key()"/>
+                <xsl:variable name="ort" select="key('place-by-id', $id, $listplace)[1]"/>
+                <xsl:variable name="geo"
+                    select="tokenize(normalize-space(string((($ort/tei:location[@type = 'coords']/tei:geo), key('place-by-parent', $id, $listplace)/tei:location[@type = 'coords']/tei:geo)[normalize-space()][1])), ' ')"/>
+                <xsl:variable name="breite" select="translate(string($geo[1]), ',', '.')"/>
+                <xsl:variable name="laenge" select="translate(string($geo[2]), ',', '.')"/>
+                <xsl:if test="$breite castable as xs:decimal and $laenge castable as xs:decimal">
+                    <xsl:sequence
+                        select="concat('&quot;', substring-after($id, 'pmb'), '&quot;:[', xs:decimal($breite), ',', xs:decimal($laenge), ',', local:json-string(normalize-space(string(($ort/tei:placeName[1], current-group()[1])[1]))), ',', exists($ort), ']')"/>
+                </xsl:if>
+            </xsl:for-each-group>
+        </xsl:variable>
+        <xsl:sequence select="concat('{', string-join($eintraege, ','), '}')"/>
+    </xsl:variable>
     <!-- je Station eines Briefs "Stadt-ID genaue-ID Brief-ID" (IDs ohne "pmb") -->
     <xsl:variable name="stadt-ort-paare" as="xs:string*">
         <xsl:for-each select="collection('../data/editions/?select=*.xml')/tei:TEI">
@@ -67,12 +100,19 @@
                                 <h1>Postwege</h1>
                             </div>
                             <div class="card-body">
-                                <div id="container"
+                                <div id="container" data-stadt-orte="{$stadt-orte-json}"
                                     style="height:600px; width:100%; margin: 0 auto 20px; border-radius:4px;"/>
                                 <script src="js/postwege_weights_directed.js"/>
                                 <style type="text/css">
                                     #toggle-uncertain:checked { background-color: #A63437; border-color: #A63437; }
                                     #ort-sprung { width: auto; max-width: 100%; }
+                                    /* zweiseitiger Schalter: beide Stellungen sind gleichwertig, daher
+                                       immer in Projektfarbe; die gewählte Seite ist hervorgehoben */
+                                    #toggle-hausgenau, #toggle-hausgenau:focus { background-color: #A63437; border-color: #A63437;
+                                        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e"); }
+                                    .genauigkeit .form-switch { padding-left: 2.5em; margin: 0 -.25rem 0 0; }
+                                    .genauigkeit-wahl { cursor: pointer; color: #6c757d; }
+                                    .genauigkeit-wahl.aktiv { color: inherit; font-weight: 600; }
                                 </style>
                                 <xsl:call-template name="info-box">
                                     <xsl:with-param name="id" select="'postwege-info'"/>
@@ -86,8 +126,13 @@
                                         geschrieben oder empfangen wurden. Die <span style="color:#A63437;">rote</span> Projektfarbe verweist
                                         auf von Schnitzler verfasste Korrespondenzstücke, <span style="color:#1C6E8C;">blau</span> auf solche,
                                         die an ihn gerichtet waren. Umfeldbriefe sind in  <span style="color:#68825b;">grün</span>  dargestellt.</p>
-                                   <p>Derzeit ist es nicht möglich, Absendeorte statt über die Adresse über
-                            den übergeordneten Ort (z. B. Wien) zu finden. An der Behebung wird gearbeitet.</p>
+                                    <p>Der Schalter »ortsgenau / hausgenau« legt fest, wie genau
+                                        Karte und Tabelle die Orte zeigen: hausgenau mit den Angaben
+                                        der Briefe (Adressen, Hotels, Postämter), ortsgenau mit dem
+                                        übergeordneten Ort (z. B. Wien statt einer Adresse in Wien).
+                                        Die Filter in den Spaltenköpfen wirken auf die jeweils
+                                        gezeigten Orte, ortsgenau findet der Sendeort »Wien« also alle
+                                        Briefe aus Wien.</p>
                                     <p>Über das Auswahlfeld »Zu Ort springen« zeigt die Karte
                                         Wien oder einen anderen häufigen Ort im Ausschnitt; alle
                                         Verbindungen bleiben dabei sichtbar.</p>
@@ -130,6 +175,18 @@
                                             </xsl:for-each-group>
                                         </select>
                                     </div>
+                                    <!-- Switch "ortsgenau / hausgenau" (siehe $stadt-orte-json): ausgeschaltet
+                                         ortsgenau, eingeschaltet hausgenau; ein Klick auf eines der Wörter
+                                         wählt diese Seite -->
+                                    <div class="genauigkeit d-flex align-items-center" style="gap: .5rem;">
+                                        <span class="genauigkeit-wahl" data-hausgenau="false" aria-hidden="true">ortsgenau</span>
+                                        <div class="form-check form-switch mb-0">
+                                            <input class="form-check-input" type="checkbox" role="switch"
+                                                id="toggle-hausgenau" checked="checked"
+                                                aria-label="Hausgenaue Orte (ausgeschaltet: ortsgenau)"/>
+                                        </div>
+                                        <span class="genauigkeit-wahl aktiv" data-hausgenau="true" aria-hidden="true">hausgenau</span>
+                                    </div>
                                     <div class="form-check form-switch mb-0">
                                         <input class="form-check-input" type="checkbox" id="toggle-uncertain" checked="checked"/>
                                         <label class="form-check-label" for="toggle-uncertain">Unsichere Datierungen anzeigen</label>
@@ -162,6 +219,12 @@
                                             <th scope="col" tabulator-visible="false">routeIds</th>
                                             <th scope="col" tabulator-visible="false">uncertain</th>
                                             <th scope="col" tabulator-visible="false">kategorie</th>
+                                            <!-- ortsgenaue Fassung: Sendeort, weitere Stationen, Empfangsort und
+                                                 Stationen aus schnitzler-briefe-cmif.xml -->
+                                            <th scope="col" tabulator-visible="false">sendeortStadt</th>
+                                            <th scope="col" tabulator-visible="false">stationenStadt</th>
+                                            <th scope="col" tabulator-visible="false">empfangsortStadt</th>
+                                            <th scope="col" tabulator-visible="false">routeIdsStadt</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -208,6 +271,19 @@
                                                     </xsl:otherwise>
                                                 </xsl:choose>
                                             </xsl:variable>
+                                            <xsl:variable name="farbklasse" as="xs:string"
+                                                select="if ($schnitzler-als-empfänger = 'as-empf') then 'sender-color' else if ($schnitzler-als-empfänger = 'umfeld') then 'umfeld-color' else 'theme-color'"/>
+                                            <!-- ortsgenaue Fassung: derselbe Brief in schnitzler-briefe-cmif.xml, sonst der Brief selbst -->
+                                            <xsl:variable name="brief-id"
+                                                select="replace(tokenize($full_path, '/')[last()], '\.xml$', '')"/>
+                                            <xsl:variable name="stadt-cd" as="element(tei:correspDesc)?"
+                                                select="((if ($cmif-staedte) then key('cmif-brief', $brief-id, $cmif-staedte) else ()), descendant::tei:teiHeader[1]/tei:profileDesc[1]/tei:correspDesc[1])[1]"/>
+                                            <xsl:variable name="route-ids-stadt" select="
+                                                    string-join(
+                                                    for $ca in $stadt-cd/tei:correspAction[tei:placeName[1]/@ref]
+                                                    return replace(string($ca/tei:placeName[1]/@ref), '#pmb', ''),
+                                                    '|')
+                                                    "/>
                                             <tr data-uncertain="{$uncertain}">
                                                 <td>
                                                   <span hidden="true">
@@ -394,6 +470,47 @@
                                                 <td><xsl:value-of select="$route-ids"/></td>
                                                 <td><xsl:value-of select="$uncertain"/></td>
                                                 <td><xsl:value-of select="$schnitzler-als-empfänger"/></td>
+                                                <!-- ortsgenaue Fassung, aufgebaut wie die Zellen Sendeort, weitere
+                                                     Stationen und Empfangsort oben -->
+                                                <td>
+                                                    <xsl:variable name="ort" select="$stadt-cd/tei:correspAction[1]/tei:placeName[1]"/>
+                                                    <span hidden="true">
+                                                        <xsl:value-of select="normalize-space($ort)"/>
+                                                    </span>
+                                                    <xsl:call-template name="stadt-ort">
+                                                        <xsl:with-param name="placeName" select="$ort"/>
+                                                        <xsl:with-param name="farbklasse" select="$farbklasse"/>
+                                                    </xsl:call-template>
+                                                </td>
+                                                <td>
+                                                    <xsl:for-each
+                                                        select="$stadt-cd/tei:correspAction[not(position() = 1 or position() = last())]">
+                                                        <xsl:if test="tei:date">
+                                                            <xsl:value-of select="normalize-space(string-join(tei:date, ' '))"/>
+                                                        </xsl:if>
+                                                        <xsl:if test="tei:date and tei:placeName">
+                                                            <xsl:text> </xsl:text>
+                                                        </xsl:if>
+                                                        <xsl:if test="tei:placeName">
+                                                            <xsl:call-template name="stadt-ort">
+                                                                <xsl:with-param name="placeName" select="tei:placeName[1]"/>
+                                                                <xsl:with-param name="farbklasse" select="$farbklasse"/>
+                                                                <xsl:with-param name="vermutet" select="@evidence = 'conjecture'"/>
+                                                            </xsl:call-template>
+                                                        </xsl:if>
+                                                        <xsl:if test="not(position() = last())">
+                                                            <br/>
+                                                        </xsl:if>
+                                                    </xsl:for-each>
+                                                </td>
+                                                <td>
+                                                    <xsl:call-template name="stadt-ort">
+                                                        <xsl:with-param name="placeName"
+                                                            select="$stadt-cd/tei:correspAction[last()]/tei:placeName[1]"/>
+                                                        <xsl:with-param name="farbklasse" select="$farbklasse"/>
+                                                    </xsl:call-template>
+                                                </td>
+                                                <td><xsl:value-of select="$route-ids-stadt"/></td>
                                             </tr>
                                         </xsl:for-each>
                                     </tbody>
@@ -428,7 +545,7 @@
                                 ],
                                 autoColumns: true,
                                 autoColumnsDefinitions: function(definitions) {
-                                    var hidden = ["id", "fromid", "toid", "routeids", "uncertain", "kategorie"];
+                                    var hidden = ["id", "fromid", "toid", "routeids", "uncertain", "kategorie", "sendeortstadt", "stationenstadt", "empfangsortstadt", "routeidsstadt"];
                                     var priorities = {"titel":0,"sendedatum":2,"empfangsdatum":3,"sendeort":4,"empfangsort":5,"weitere_stationen":6};
                                     var minWidths = {"titel":160,"sendedatum":95,"empfangsdatum":95,"sendeort":90,"empfangsort":90};
                                     var titles = {"titel":"Titel","sendedatum":"Sendedatum","empfangsdatum":"Empfangsdatum","sendeort":"Sendeort","empfangsort":"Empfangsort","weitere_stationen":"weitere Stationen"};
@@ -452,11 +569,56 @@
                                 }
                             });
 
+                            // Switch "ortsgenau / hausgenau": Die Tabelle hält zwei Fassungen derselben Briefe,
+                            // hausgenau mit den Orten wie im Brief und ortsgenau mit den übergeordneten Orten
+                            // aus schnitzler-briefe-cmif.xml (versteckte Spalten *stadt). Umgeschaltet wird, indem
+                            // die Tabelle die andere Fassung lädt; Headerfilter, Sortierung und Seite bleiben dabei
+                            // erhalten und wirken dann auf die gezeigten Orte (z. B. Sendeort "Wien").
+                            var hausgenaueDaten = null;
+                            var ortsgenaueDaten = null;
+                            var datenTausch = false; // während des Umschaltens: Karte erst danach neu zeichnen
+
+                            function hatHeaderfilter() {
+                                return table.getFilters(true).some(function(f) {
+                                    return f.field !== "uncertain";
+                                });
+                            }
+
+                            function zeigeHausgenau(hausgenau) {
+                                document.querySelectorAll(".genauigkeit-wahl").forEach(function(el) {
+                                    el.classList.toggle("aktiv", el.getAttribute("data-hausgenau") === String(hausgenau));
+                                });
+                                if (!hausgenaueDaten) return;
+                                var geladen;
+                                datenTausch = true;
+                                try {
+                                    geladen = table.replaceData(hausgenau ? hausgenaueDaten : ortsgenaueDaten);
+                                } finally {
+                                    datenTausch = false;
+                                }
+                                geladen.then(function() {
+                                    var gefiltert = hatHeaderfilter();
+                                    window.postwegeMap.replaceConnections(gefiltert ? table.getData("active") : table.getData(), gefiltert);
+                                });
+                            }
+
                             // Karte initial aus allen Zeilen aufbauen, sobald die Tabelle steht
                             // (liefert routeIds + kategorie je Brief für die Einfärbung der Karte)
                             table.on("tableBuilt", function() {
+                                hausgenaueDaten = table.getData();
+                                ortsgenaueDaten = hausgenaueDaten.map(function(d) {
+                                    return Object.assign({}, d, {
+                                        sendeort: d.sendeortstadt,
+                                        weitere_stationen: d.stationenstadt,
+                                        empfangsort: d.empfangsortstadt,
+                                        routeids: d.routeidsstadt
+                                    });
+                                });
                                 window.postwegeMap.init(table.getData());
-                                // Browser können die Auswahl beim Neuladen wiederherstellen
+                                // Browser können Auswahl und Switch beim Neuladen wiederherstellen
+                                if (!document.getElementById("toggle-hausgenau").checked) {
+                                    zeigeHausgenau(false);
+                                }
                                 var ortSprung = document.getElementById("ort-sprung");
                                 if (ortSprung.value) {
                                     window.postwegeMap.jumpTo(ortSprung.options[ortSprung.selectedIndex]);
@@ -466,6 +628,7 @@
                             // Karte aktualisieren wenn Tabelle gefiltert wird
                             // (nicht beim Toggle-Filter, nur bei Header-Filtern)
                             table.on("dataFiltered", function(filters, rows) {
+                                if (datenTausch) return;
                                 var hasNonToggleFilter = filters.some(function(f) {
                                     return f.field !== "uncertain";
                                 });
@@ -481,6 +644,20 @@
                             document.getElementById("ort-sprung").addEventListener("change", function() {
                                 if (!window.postwegeMap) return;
                                 window.postwegeMap.jumpTo(this.options[this.selectedIndex]);
+                            });
+
+                            // Switch ortsgenau / hausgenau; ein Klick auf eines der Wörter wählt diese Seite
+                            var hausgenauSwitch = document.getElementById("toggle-hausgenau");
+                            hausgenauSwitch.addEventListener("change", function() {
+                                zeigeHausgenau(this.checked);
+                            });
+                            document.querySelectorAll(".genauigkeit-wahl").forEach(function(el) {
+                                el.addEventListener("click", function() {
+                                    var hausgenau = this.getAttribute("data-hausgenau") === "true";
+                                    if (hausgenauSwitch.checked === hausgenau) return;
+                                    hausgenauSwitch.checked = hausgenau;
+                                    zeigeHausgenau(hausgenau);
+                                });
                             });
 
                             // Toggle: unsichere Datierungen aus-/einblenden
@@ -511,6 +688,30 @@
                 </div>
             </body>
         </html>
+    </xsl:template>
+    <!-- Ort in einer Zelle der ortsgenauen Fassung: Link auf die Ortsseite, wie bei den genauen
+         Orten; Orte ohne Eintrag in listplace.xml haben keine Seite und erscheinen ohne Link. -->
+    <xsl:template name="stadt-ort">
+        <xsl:param name="placeName" as="element(tei:placeName)?"/>
+        <xsl:param name="farbklasse" as="xs:string"/>
+        <xsl:param name="vermutet" as="xs:boolean" select="$placeName/@evidence = 'conjecture'"/>
+        <xsl:variable name="id" select="substring-after(string($placeName/@ref), '#')"/>
+        <xsl:variable name="name" select="normalize-space($placeName)"/>
+        <xsl:choose>
+            <xsl:when test="$id != '' and key('place-by-id', $id, $listplace)">
+                <a class="{$farbklasse}" href="{$id}.html">
+                    <xsl:value-of select="$name"/>
+                </a>
+            </xsl:when>
+            <xsl:when test="$name != ''">
+                <span class="{$farbklasse}">
+                    <xsl:value-of select="$name"/>
+                </span>
+            </xsl:when>
+        </xsl:choose>
+        <xsl:if test="$vermutet">
+            <xsl:text> (?)</xsl:text>
+        </xsl:if>
     </xsl:template>
     <xsl:template match="tei:div//tei:head">
         <h2 id="{generate-id()}">
