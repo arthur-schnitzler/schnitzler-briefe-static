@@ -6,6 +6,7 @@
     <xsl:import href="./partials/html_navbar.xsl"/>
     <xsl:import href="./partials/html_head.xsl"/>
     <xsl:import href="partials/html_footer.xsl"/>
+    <xsl:import href="partials/info-box.xsl"/>
     <xsl:output encoding="UTF-8" media-type="text/html" method="xhtml" version="1.0" indent="yes"
         omit-xml-declaration="yes"/>
     <!-- Sprungmarken (Auswahlfeld "Zu Ort springen"): Wien und danach alphabetisch die anderen
@@ -73,15 +74,10 @@
                                     #toggle-uncertain:checked { background-color: #A63437; border-color: #A63437; }
                                     #ort-sprung { width: auto; max-width: 100%; }
                                 </style>
-                                <div class="mb-2">
-                                    <button type="button" class="btn btn-sm btn-outline-secondary"
-                                        id="toggle-info" aria-expanded="false"
-                                        aria-controls="postwege-info">
-                                        <span aria-hidden="true">ⓘ</span> Infotext anzeigen
-                                    </button>
-                                </div>
-                                <div id="postwege-info" class="alert alert-light border mb-3" hidden="hidden">
-                                    <p class="mb-2">Die Karte zeigt die Postwege der Korrespondenzstücke in
+                                <xsl:call-template name="info-box">
+                                    <xsl:with-param name="id" select="'postwege-info'"/>
+                                    <xsl:with-param name="content">
+                                    <p>Die Karte zeigt die Postwege der Korrespondenzstücke in
                                         der Edition: Jede Linie verbindet den Ort, an dem ein Brief
                                         abgeschickt wurde, mit dem Ort, an dem er empfangen wurde, wobei
                                         er über weitere Stationen (z. B. Postämter) geleitet worden sein kann. Je mehr Briefe
@@ -95,10 +91,11 @@
                                     <p>Über das Auswahlfeld »Zu Ort springen« zeigt die Karte
                                         Wien oder einen anderen häufigen Ort im Ausschnitt; alle
                                         Verbindungen bleiben dabei sichtbar.</p>
-                                    <p class="mb-0">Die Tabelle darunter steuert die Karte: Wenn Sie
+                                    <p>Die Tabelle darunter steuert die Karte: Wenn Sie
                                         in den Spaltenköpfen filtern, zeigt die Karte nur die
                                         passenden Briefe.</p>
-                                </div>
+                                    </xsl:with-param>
+                                </xsl:call-template>
                                 <div class="d-flex flex-wrap align-items-center mb-3" style="column-gap: 1.5rem; row-gap: .5rem;">
                                     <div class="d-flex align-items-center" style="gap: .5rem;">
                                         <label class="mb-0 text-nowrap" for="ort-sprung">Zu Ort springen:</label>
@@ -478,15 +475,6 @@
                                     // Headerfilter aufgehoben: Karte wieder aus allen Zeilen aufbauen
                                     window.postwegeMap.resetConnections(table.getData());
                                 }
-                            });
-
-                            // Infotext ein-/ausblenden
-                            document.getElementById("toggle-info").addEventListener("click", function() {
-                                var info = document.getElementById("postwege-info");
-                                var open = info.hasAttribute("hidden");
-                                if (open) info.removeAttribute("hidden"); else info.setAttribute("hidden", "hidden");
-                                this.setAttribute("aria-expanded", open ? "true" : "false");
-                                this.lastChild.textContent = open ? " Infotext ausblenden" : " Infotext anzeigen";
                             });
 
                             // Sprungmarke: Karte auf den gewählten Ort ausrichten (blendet nichts aus)
