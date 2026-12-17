@@ -1057,8 +1057,11 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer
                                 <xsl:variable name="corresp-person-ids"
                                     select="//tei:correspDesc//tei:persName/@ref/substring-after(., '#')"/>
                                 <xsl:if
-                                    test="descendant::tei:text/tei:back/tei:listPerson/tei:person or descendant::tei:text/tei:back/tei:listBibl/tei:bibl or descendant::tei:text/tei:back/tei:listPlace/tei:place or descendant::tei:text/tei:back/tei:listOrg/tei:org or descendant::tei:text/tei:back/tei:listEvent/tei:event">
+                                    test="descendant::tei:text/tei:back/tei:listPerson/tei:person or descendant::tei:text/tei:back/tei:listBibl/tei:bibl or descendant::tei:text/tei:back/tei:listPlace/tei:place or descendant::tei:text/tei:back/tei:listOrg/tei:org or descendant::tei:text/tei:back/tei:listEvent/tei:event or descendant::tei:rs[@type = 'letter']">
                                     <section class="entities-foot">
+                                        <!-- Die Kästchen werden erst gesammelt und dann von
+                                            ent-pack auf Spalten verteilt (kurze Kästchen übereinander) -->
+                                        <xsl:variable name="ent-groups" as="element()*">
                                         <!-- Personen -->
                                         <xsl:if
                                             test="descendant::tei:text/tei:back/tei:listPerson/tei:person">
@@ -1363,6 +1366,48 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer
                                                 </ul>
                                             </div>
                                         </xsl:if>
+                                        <!-- Briefe -->
+                                        <xsl:if test="descendant::tei:rs[@type = 'letter']">
+                                            <xsl:variable name="brief-ids" as="xs:string*"
+                                                select="distinct-values(for $r in descendant::tei:rs[@type = 'letter']/@ref, $t in tokenize(normalize-space($r), ' ') return replace($t, '^#', ''))"/>
+                                            <div class="ent-group">
+                                                <h2>Briefe (<xsl:value-of
+                                                  select="count($brief-ids)"/>)</h2>
+                                                <ul>
+                                                  <xsl:for-each select="$brief-ids">
+                                                  <xsl:sort
+                                                  select="for $pfad in concat('../data/editions/', ., '.xml') return if (doc-available($pfad)) then string(doc($pfad)/tei:TEI/tei:teiHeader/tei:fileDesc/tei:titleStmt/tei:title[@type = 'iso-date'][1]/@when-iso) else ."/>
+                                                  <xsl:variable name="briefTitel" as="xs:string?">
+                                                  <xsl:call-template name="brief-titel">
+                                                  <xsl:with-param name="id" select="."/>
+                                                  </xsl:call-template>
+                                                  </xsl:variable>
+                                                  <li class="entity-highlight-toggle"
+                                                  data-type="letter" data-entity-id="{.}">
+                                                  <label class="switch" style="flex-shrink: 0;">
+                                                  <input type="checkbox"/>
+                                                  <span class="i-slider round"
+                                                  style="background-color: #ccc;"/>
+                                                  </label>
+                                                  <span class="opt-title"
+                                                  style="margin-left: 10px; flex: 1;">
+                                                  <a class="letters" href="{.}.html">
+                                                  <xsl:value-of
+                                                  select="if (normalize-space($briefTitel) != '') then $briefTitel else ."
+                                                  />
+                                                  </a>
+                                                  </span>
+                                                  </li>
+                                                  </xsl:for-each>
+                                                </ul>
+                                            </div>
+                                        </xsl:if>
+                                        </xsl:variable>
+                                        <xsl:call-template name="ent-pack">
+                                            <xsl:with-param name="groups" select="$ent-groups"/>
+                                            <xsl:with-param name="counts"
+                                                select="local:ent-spalten(for $g in $ent-groups return 1, for $g in $ent-groups return local:ent-hoehe($g))"/>
+                                        </xsl:call-template>
                                     </section>
                                 </xsl:if>
                             </div>
@@ -2098,6 +2143,67 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape'){closeDrawer
                 <xsl:text>Widmung</xsl:text>
             </xsl:when>
         </xsl:choose>
+    </xsl:template>
+    <!-- Geschätzte Höhe eines Entitäten-Kästchens in Zeilen: Überschrift/Padding
+        plus Einträge, lange Einträge (ca. 32 Zeichen pro Zeile) zählen mehrfach -->
+    <xsl:function name="local:ent-hoehe" as="xs:double">
+        <xsl:param name="g" as="element()"/>
+        <xsl:sequence
+            select="2 + sum(for $li in $g//*:li return ceiling(string-length(normalize-space($li)) div 32))"
+        />
+    </xsl:function>
+    <!-- Verteilt die Entitäten-Kästchen auf Spalten. Jede Spalte ist eine Folge
+        benachbarter Kästchen ($counts = Anzahl Kästchen je Spalte, $heights = geschätzte
+        Höhe). Solange es mehr als 4 Spalten sind oder zwei Nachbarn übereinander nicht
+        höher wären als die höchste Spalte, wird das niedrigste Nachbarpaar (bei Gleichstand
+        das rechte) zu einer Spalte zusammengelegt. -->
+    <xsl:function name="local:ent-spalten" as="xs:integer*">
+        <xsl:param name="counts" as="xs:integer*"/>
+        <xsl:param name="heights" as="xs:double*"/>
+        <xsl:variable name="n" select="count($heights)" as="xs:integer"/>
+        <xsl:choose>
+            <xsl:when test="$n le 1">
+                <xsl:sequence select="$counts"/>
+            </xsl:when>
+            <xsl:otherwise>
+                <xsl:variable name="ps" as="xs:double*"
+                    select="for $i in 1 to $n - 1 return $heights[$i] + $heights[$i + 1] + 0.8"/>
+                <xsl:variable name="m" select="min($ps)" as="xs:double"/>
+                <xsl:variable name="i" select="max(index-of($ps, $m))" as="xs:integer"/>
+                <xsl:choose>
+                    <xsl:when test="$n gt 4 or $m le max($heights)">
+                        <xsl:sequence
+                            select="local:ent-spalten((subsequence($counts, 1, $i - 1), $counts[$i] + $counts[$i + 1], subsequence($counts, $i + 2)), (subsequence($heights, 1, $i - 1), $m, subsequence($heights, $i + 2)))"
+                        />
+                    </xsl:when>
+                    <xsl:otherwise>
+                        <xsl:sequence select="$counts"/>
+                    </xsl:otherwise>
+                </xsl:choose>
+            </xsl:otherwise>
+        </xsl:choose>
+    </xsl:function>
+    <!-- Gibt die Kästchen spaltenweise aus; mehrere Kästchen einer Spalte in div.ent-stack -->
+    <xsl:template name="ent-pack">
+        <xsl:param name="groups" as="element()*"/>
+        <xsl:param name="counts" as="xs:integer*"/>
+        <xsl:if test="exists($groups) and exists($counts)">
+            <xsl:variable name="n" select="$counts[1]" as="xs:integer"/>
+            <xsl:choose>
+                <xsl:when test="$n = 1">
+                    <xsl:copy-of select="$groups[1]"/>
+                </xsl:when>
+                <xsl:otherwise>
+                    <div class="ent-stack">
+                        <xsl:copy-of select="subsequence($groups, 1, $n)"/>
+                    </div>
+                </xsl:otherwise>
+            </xsl:choose>
+            <xsl:call-template name="ent-pack">
+                <xsl:with-param name="groups" select="subsequence($groups, $n + 1)"/>
+                <xsl:with-param name="counts" select="subsequence($counts, 2)"/>
+            </xsl:call-template>
+        </xsl:if>
     </xsl:template>
     <!-- Titel eines verlinkten Briefs (rs[@type='letter']) aus dessen TEI-Datei -->
     <xsl:template name="brief-titel" as="xs:string?">
