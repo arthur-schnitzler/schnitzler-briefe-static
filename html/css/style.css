@@ -2831,6 +2831,38 @@ html {
     letter-spacing: .04em;
     margin-bottom: 10px;
 }
+/* Einheitliche Toggles in allen Einstellungs-Kästchen. Die Maße entsprechen
+   .annotation-toggle aus entities.css (dort synchronisiert, daher hier ergänzt) */
+.setting-group .entity-toggle {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+}
+.setting-group .switch {
+    flex: none;
+    width: 32px;
+    height: 18px;
+    margin: 0;
+}
+.setting-group .switch .i-slider {
+    background-color: #ccc;
+}
+.setting-group .switch input:checked + .i-slider {
+    background-color: #A63437;
+}
+.setting-group .switch .i-slider::before {
+    top: 2px;
+    bottom: auto;
+    left: 2px;
+    width: 14px;
+    height: 14px;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .15);
+}
+.setting-group .switch input:checked + .i-slider::before {
+    left: 16px;
+    transform: none;
+}
 /* Haupt-Toggle, der die folgenden Einzel-Toggles gemeinsam schaltet */
 .setting-group .main-toggle {
     margin-bottom: 14px;
