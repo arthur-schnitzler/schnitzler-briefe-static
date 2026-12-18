@@ -2831,6 +2831,19 @@ html {
     letter-spacing: .04em;
     margin-bottom: 10px;
 }
+/* Haupt-Toggle, der die folgenden Einzel-Toggles gemeinsam schaltet */
+.setting-group .main-toggle {
+    margin-bottom: 14px;
+}
+.setting-group .main-toggle .opt-title {
+    font-weight: 700;
+}
+/* Einzel-Toggles in höchstens zwei Spalten, bei Platzmangel einspaltig */
+.setting-group .toggle-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(max(150px, 40%), 1fr));
+    column-gap: 12px;
+}
 .meta-caption {
     font-size: 11px;
     letter-spacing: .14em;

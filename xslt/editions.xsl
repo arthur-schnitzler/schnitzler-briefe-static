@@ -305,8 +305,7 @@
                                     </div>
                                     <div class="setting-group">
                                         <div class="title">Textkritik</div>
-                                        <div class="annotation-toggle" data-type="ef2"
-                                            style="display: block; margin-bottom: 6px;">
+                                        <div class="annotation-toggle main-toggle" data-type="ef2">
                                             <label class="switch">
                                                 <input type="checkbox" id="ef2-slider"/>
                                                 <span class="i-slider round"
@@ -357,8 +356,7 @@
                                     </div>
                                     <div class="setting-group">
                                         <div class="title">Markierung von Entitäten</div>
-                                        <div class="entity-toggle" data-type="master"
-                                            style="display: block; margin-bottom: 6px;">
+                                        <div class="entity-toggle main-toggle" data-type="master">
                                             <label class="switch">
                                                 <input type="checkbox" checked="checked"
                                                   id="master-entity-toggle"/>
@@ -367,62 +365,64 @@
                                             </label>
                                             <span class="opt-title"> Alle Markierungen</span>
                                         </div>
-                                        <div class="entity-toggle" data-type="persons"
-                                            style="display: block; margin-bottom: 6px;">
-                                            <label class="switch">
-                                                <input type="checkbox" checked="checked"/>
-                                                <span class="i-slider round"
-                                                  style="background-color: #bf66aa;"/>
-                                            </label>
-                                            <span class="opt-title"> Personen</span>
-                                        </div>
-                                        <div class="entity-toggle" data-type="works"
-                                            style="display: block; margin-bottom: 6px;">
-                                            <label class="switch">
-                                                <input type="checkbox" checked="checked"/>
-                                                <span class="i-slider round"
-                                                  style="background-color: #cdae2d;"/>
-                                            </label>
-                                            <span class="opt-title"> Werke</span>
-                                        </div>
-                                        <div class="entity-toggle" data-type="places"
-                                            style="display: block; margin-bottom: 6px;">
-                                            <label class="switch">
-                                                <input type="checkbox" checked="checked"/>
-                                                <span class="i-slider round"
-                                                  style="background-color: #1995d3;"/>
-                                            </label>
-                                            <span class="opt-title"> Orte</span>
-                                        </div>
-                                        <div class="entity-toggle" data-type="orgs"
-                                            style="display: block; margin-bottom: 6px;">
-                                            <label class="switch">
-                                                <input type="checkbox" checked="checked"/>
-                                                <span class="i-slider round"
-                                                  style="background-color: #6f40bd;"/>
-                                            </label>
-                                            <span class="opt-title"> Institutionen</span>
-                                        </div>
-                                        <div class="entity-toggle" data-type="events"
-                                            style="display: block; margin-bottom: 6px;">
-                                            <label class="switch">
-                                                <input type="checkbox" checked="checked"/>
-                                                <span class="i-slider round"
-                                                  style="background-color: #619736;"/>
-                                            </label>
-                                            <span class="opt-title"> Ereignisse</span>
-                                        </div>
-                                        <xsl:if test="descendant::tei:rs[@type = 'letter']">
-                                            <div class="entity-toggle" data-type="letters"
+                                        <div class="toggle-columns">
+                                            <div class="entity-toggle" data-type="persons"
                                                 style="display: block; margin-bottom: 6px;">
                                                 <label class="switch">
-                                                  <input type="checkbox" checked="checked"/>
-                                                  <span class="i-slider round"
-                                                  style="background-color: #A63437;"/>
+                                                    <input type="checkbox" checked="checked"/>
+                                                    <span class="i-slider round"
+                                                      style="background-color: #bf66aa;"/>
                                                 </label>
-                                                <span class="opt-title"> Briefe</span>
+                                                <span class="opt-title"> Personen</span>
                                             </div>
-                                        </xsl:if>
+                                            <div class="entity-toggle" data-type="works"
+                                                style="display: block; margin-bottom: 6px;">
+                                                <label class="switch">
+                                                    <input type="checkbox" checked="checked"/>
+                                                    <span class="i-slider round"
+                                                      style="background-color: #cdae2d;"/>
+                                                </label>
+                                                <span class="opt-title"> Werke</span>
+                                            </div>
+                                            <div class="entity-toggle" data-type="places"
+                                                style="display: block; margin-bottom: 6px;">
+                                                <label class="switch">
+                                                    <input type="checkbox" checked="checked"/>
+                                                    <span class="i-slider round"
+                                                      style="background-color: #1995d3;"/>
+                                                </label>
+                                                <span class="opt-title"> Orte</span>
+                                            </div>
+                                            <div class="entity-toggle" data-type="orgs"
+                                                style="display: block; margin-bottom: 6px;">
+                                                <label class="switch">
+                                                    <input type="checkbox" checked="checked"/>
+                                                    <span class="i-slider round"
+                                                      style="background-color: #6f40bd;"/>
+                                                </label>
+                                                <span class="opt-title"> Institutionen</span>
+                                            </div>
+                                            <div class="entity-toggle" data-type="events"
+                                                style="display: block; margin-bottom: 6px;">
+                                                <label class="switch">
+                                                    <input type="checkbox" checked="checked"/>
+                                                    <span class="i-slider round"
+                                                      style="background-color: #619736;"/>
+                                                </label>
+                                                <span class="opt-title"> Ereignisse</span>
+                                            </div>
+                                            <xsl:if test="descendant::tei:rs[@type = 'letter']">
+                                                <div class="entity-toggle" data-type="letters"
+                                                    style="display: block; margin-bottom: 6px;">
+                                                    <label class="switch">
+                                                      <input type="checkbox" checked="checked"/>
+                                                      <span class="i-slider round"
+                                                      style="background-color: #A63437;"/>
+                                                    </label>
+                                                    <span class="opt-title"> Briefe</span>
+                                                </div>
+                                            </xsl:if>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
