@@ -100,21 +100,7 @@
                                 <h1>Postwege</h1>
                             </div>
                             <div class="card-body">
-                                <div id="container" data-stadt-orte="{$stadt-orte-json}"
-                                    style="height:600px; width:100%; margin: 0 auto 20px; border-radius:4px;"/>
-                                <script src="js/postwege_weights_directed.js"/>
-                                <style type="text/css">
-                                    #toggle-uncertain:checked { background-color: #A63437; border-color: #A63437; }
-                                    #ort-sprung { width: auto; max-width: 100%; }
-                                    /* zweiseitiger Schalter: beide Stellungen sind gleichwertig, daher
-                                       immer in Projektfarbe; die gewählte Seite ist hervorgehoben */
-                                    #toggle-hausgenau, #toggle-hausgenau:focus { background-color: #A63437; border-color: #A63437;
-                                        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e"); }
-                                    .genauigkeit .form-switch { padding-left: 2.5em; margin: 0 -.25rem 0 0; }
-                                    .genauigkeit-wahl { cursor: pointer; color: #6c757d; }
-                                    .genauigkeit-wahl.aktiv { color: inherit; font-weight: 600; }
-                                </style>
-                                <xsl:call-template name="info-box">
+                            <xsl:call-template name="info-box">
                                     <xsl:with-param name="id" select="'postwege-info'"/>
                                     <xsl:with-param name="content">
                                     <p>Die Karte zeigt die Postwege der Korrespondenzstücke in
@@ -141,6 +127,21 @@
                                         passenden Briefe.</p>
                                     </xsl:with-param>
                                 </xsl:call-template>
+                                <div id="container" data-stadt-orte="{$stadt-orte-json}"
+                                    style="height:600px; width:100%; margin: 0 auto 20px; border-radius:4px;"/>
+                                <script src="js/postwege_weights_directed.js"/>
+                                <style type="text/css">
+                                    #toggle-uncertain:checked { background-color: #A63437; border-color: #A63437; }
+                                    #ort-sprung { width: auto; max-width: 100%; }
+                                    /* zweiseitiger Schalter: beide Stellungen sind gleichwertig, daher
+                                       immer in Projektfarbe; die gewählte Seite ist hervorgehoben */
+                                    #toggle-hausgenau, #toggle-hausgenau:focus { background-color: #A63437; border-color: #A63437;
+                                        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e"); }
+                                    .genauigkeit .form-switch { padding-left: 2.5em; margin: 0 -.25rem 0 0; }
+                                    .genauigkeit-wahl { cursor: pointer; color: #6c757d; }
+                                    .genauigkeit-wahl.aktiv { color: inherit; font-weight: 600; }
+                                </style>
+                                
                                 <div class="d-flex flex-wrap align-items-center mb-3" style="column-gap: 1.5rem; row-gap: .5rem;">
                                     <div class="d-flex align-items-center" style="gap: .5rem;">
                                         <label class="mb-0 text-nowrap" for="ort-sprung">Zu Ort springen:</label>
